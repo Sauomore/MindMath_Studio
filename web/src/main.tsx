@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import App from "./App";
 import "./i18n";
+import "katex/dist/katex.min.css";
 import "./styles/global.css";
 
 const container = document.getElementById("root");

@@ -5,6 +5,9 @@ import { Icon, type IconName } from "./components/Icon";
 import { RoadmapCard } from "./components/RoadmapCard";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "./i18n";
 import { Datasets } from "./pages/Datasets";
+import { Equations } from "./pages/Equations";
+import { Fit } from "./pages/Fit";
+import { Solve } from "./pages/Solve";
 import { Workbench } from "./pages/Workbench";
 
 interface NavItem {
@@ -16,9 +19,9 @@ interface NavItem {
 const NAV: NavItem[] = [
   { key: "workbench", icon: "grid", ready: true },
   { key: "data", icon: "table", ready: true },
-  { key: "equations", icon: "function", ready: false },
-  { key: "solve", icon: "play", ready: false },
-  { key: "fit", icon: "chart", ready: false },
+  { key: "equations", icon: "function", ready: true },
+  { key: "solve", icon: "play", ready: true },
+  { key: "fit", icon: "chart", ready: true },
   { key: "ml", icon: "robot", ready: false },
   { key: "results", icon: "file", ready: false },
   { key: "settings", icon: "gear", ready: false },
@@ -94,6 +97,12 @@ export default function App() {
             </div>
           ) : active === "data" ? (
             <Datasets />
+          ) : active === "equations" ? (
+            <Equations />
+          ) : active === "solve" ? (
+            <Solve />
+          ) : active === "fit" ? (
+            <Fit />
           ) : (
             <section className="card">
               <h2>{t(`nav.${active}`)}</h2>

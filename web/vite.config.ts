@@ -14,6 +14,8 @@ export default defineConfig({
   // 由本地 HTTP 服务或 file:// 加载，必须用相对路径
   base: "./",
   build: {
+    // KaTeX 打包后约 580 KB；本地应用无网络传输成本，放宽阈值即可
+    chunkSizeWarningLimit: 900,
     outDir: OUT_DIR,
     emptyOutDir: true,
     sourcemap: false,

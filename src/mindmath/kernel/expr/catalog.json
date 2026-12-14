@@ -9,11 +9,18 @@
       "category": "algebraic",
       "expression": "y = a * x + b",
       "display": "y = a·x + b",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
-      "description_zh": "一元线性回归方程",
-      "description_en": "Simple linear function",
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "一元线性回归 $y = a x + b$，最小二乘闭式解。",
+      "description_en": "Simple linear regression $y = a x + b$ with the closed-form least-squares solution.",
       "expected_kind": "algebraic",
       "has_golden": true
     },
@@ -24,9 +31,17 @@
       "category": "algebraic",
       "expression": "y = a * x**2 + b * x + c",
       "display": "y = a·x² + b·x + c",
-      "params": ["a", "b", "c"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b",
+        "c"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "二次多项式",
       "description_en": "Quadratic polynomial",
       "expected_kind": "algebraic",
@@ -39,9 +54,18 @@
       "category": "algebraic",
       "expression": "y = a * x**3 + b * x**2 + c * x + d",
       "display": "y = a·x³ + b·x² + c·x + d",
-      "params": ["a", "b", "c", "d"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "三次多项式",
       "description_en": "Cubic polynomial",
       "expected_kind": "algebraic",
@@ -54,9 +78,15 @@
       "category": "algebraic",
       "expression": "y = k / x",
       "display": "y = k ÷ x",
-      "params": ["k"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "k"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "反比例函数",
       "description_en": "Inverse proportional function",
       "expected_kind": "algebraic",
@@ -69,9 +99,16 @@
       "category": "algebraic",
       "expression": "y = a * x**b",
       "display": "y = a·x^b",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "幂函数",
       "description_en": "Power law",
       "expected_kind": "algebraic",
@@ -84,9 +121,16 @@
       "category": "algebraic",
       "expression": "y = a * exp(b * x)",
       "display": "y = a·e^(b·x)",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "指数增长",
       "description_en": "Exponential growth",
       "expected_kind": "algebraic",
@@ -99,9 +143,16 @@
       "category": "algebraic",
       "expression": "y = a * exp(-b * x)",
       "display": "y = a·e^(-b·x)",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "指数衰减",
       "description_en": "Exponential decay",
       "expected_kind": "algebraic",
@@ -114,9 +165,16 @@
       "category": "algebraic",
       "expression": "y = a * log(x) + b",
       "display": "y = a·ln(x) + b",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "自然对数",
       "description_en": "Natural logarithm",
       "expected_kind": "algebraic",
@@ -129,9 +187,16 @@
       "category": "algebraic",
       "expression": "y = a * log10(x) + b",
       "display": "y = a·log₁₀(x) + b",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "常用对数",
       "description_en": "Base-10 logarithm",
       "expected_kind": "algebraic",
@@ -144,9 +209,17 @@
       "category": "algebraic",
       "expression": "y = L / (1 + exp(-k * (x - x0)))",
       "display": "y = L ÷ (1 + e^(-k·(x-x₀)))",
-      "params": ["L", "k", "x0"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "L",
+        "k",
+        "x0"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "逻辑斯蒂增长曲线",
       "description_en": "Logistic growth curve",
       "expected_kind": "algebraic",
@@ -159,9 +232,17 @@
       "category": "algebraic",
       "expression": "y = a * tanh(b * x) + c",
       "display": "y = a·tanh(b·x) + c",
-      "params": ["a", "b", "c"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b",
+        "c"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "双曲正切",
       "description_en": "Hyperbolic tangent",
       "expected_kind": "algebraic",
@@ -174,9 +255,18 @@
       "category": "algebraic",
       "expression": "y = A * sin(omega * x + phi) + C",
       "display": "y = A·sin(ω·x + φ) + C",
-      "params": ["A", "omega", "phi", "C"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "A",
+        "omega",
+        "phi",
+        "C"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "正弦波",
       "description_en": "Sine wave",
       "expected_kind": "algebraic",
@@ -189,9 +279,18 @@
       "category": "algebraic",
       "expression": "y = A * cos(omega * x + phi) + C",
       "display": "y = A·cos(ω·x + φ) + C",
-      "params": ["A", "omega", "phi", "C"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "A",
+        "omega",
+        "phi",
+        "C"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "余弦波",
       "description_en": "Cosine wave",
       "expected_kind": "algebraic",
@@ -204,9 +303,18 @@
       "category": "algebraic",
       "expression": "y = A * exp(-b * x) * sin(omega * x + phi)",
       "display": "y = A·e^(-b·x)·sin(ω·x + φ)",
-      "params": ["A", "b", "omega", "phi"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "A",
+        "b",
+        "omega",
+        "phi"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "阻尼振动包络",
       "description_en": "Damped oscillation envelope",
       "expected_kind": "algebraic",
@@ -219,11 +327,19 @@
       "category": "algebraic",
       "expression": "y = A * exp(-(x - mu)**2 / (2 * sigma**2))",
       "display": "y = A·e^(-(x-μ)²/(2σ²))",
-      "params": ["A", "mu", "sigma"],
-      "independent": ["x"],
-      "dependent": ["y"],
-      "description_zh": "高斯（正态）分布形状",
-      "description_en": "Gaussian bell curve",
+      "params": [
+        "A",
+        "mu",
+        "sigma"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "高斯（正态）分布 $y = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$。",
+      "description_en": "Gaussian (normal) density $y = \\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}$.",
       "expected_kind": "algebraic",
       "has_golden": false
     },
@@ -234,9 +350,15 @@
       "category": "algebraic",
       "expression": "y = (x / sigma**2) * exp(-x**2 / (2 * sigma**2))",
       "display": "y = (x÷σ²)·e^(-x²/(2σ²))",
-      "params": ["sigma"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "sigma"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "瑞利分布密度",
       "description_en": "Rayleigh density",
       "expected_kind": "algebraic",
@@ -249,11 +371,17 @@
       "category": "ode",
       "expression": "dy/dt = -k * y",
       "display": "dy/dt = -k·y",
-      "params": ["k"],
-      "independent": ["t"],
-      "dependent": ["y"],
-      "description_zh": "指数衰减 ODE，解析解 y = y0·e^(-k·t)",
-      "description_en": "Exponential decay ODE, y = y0·e^(-k·t)",
+      "params": [
+        "k"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "指数衰减 $\\dot{y} = -k y$，解析解 $y = y_0 e^{-kt}$。",
+      "description_en": "Exponential decay $\\dot{y} = -k y$ with $y = y_0 e^{-kt}$.",
       "expected_kind": "ode",
       "has_golden": true
     },
@@ -264,11 +392,17 @@
       "category": "ode",
       "expression": "dy/dt = k * y",
       "display": "dy/dt = k·y",
-      "params": ["k"],
-      "independent": ["t"],
-      "dependent": ["y"],
-      "description_zh": "指数增长 ODE，解析解 y = y0·e^(+k·t)。旧版将此方程误按衰减求解（缺陷 B-01）。",
-      "description_en": "Exponential growth ODE, y = y0·e^(+k·t). The legacy version solved it as decay (defect B-01).",
+      "params": [
+        "k"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "指数增长 $\\dot{y} = k y$，解析解 $y = y_0 e^{kt}$。\n\n旧版将此方程**误按衰减求解**（缺陷 B-01）——方程读进来，模板却选错了。",
+      "description_en": "Exponential growth $\\dot{y} = k y$ with $y = y_0 e^{kt}$.\n\nThe old build **solved it as decay** (defect B-01): the equation was read correctly but the template was wrong.",
       "expected_kind": "ode",
       "has_golden": true
     },
@@ -279,11 +413,18 @@
       "category": "ode",
       "expression": "dy/dt = r * y * (1 - y / K)",
       "display": "dy/dt = r·y·(1 - y/K)",
-      "params": ["r", "K"],
-      "independent": ["t"],
-      "dependent": ["y"],
-      "description_zh": "逻辑斯蒂增长 ODE，解析解 y = K/(1+(K/y0-1)e^(-rt))",
-      "description_en": "Logistic growth ODE with closed-form solution",
+      "params": [
+        "r",
+        "K"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "逻辑斯蒂增长 $\\dot{y} = r y \\left(1 - \\frac{y}{K}\\right)$，解析解 $y = \\dfrac{K}{1 + (K/y_0 - 1)e^{-rt}}$。",
+      "description_en": "Logistic growth $\\dot{y} = r y \\left(1 - \\frac{y}{K}\\right)$ with $y = \\dfrac{K}{1 + (K/y_0 - 1)e^{-rt}}$.",
       "expected_kind": "ode",
       "has_golden": true
     },
@@ -294,11 +435,18 @@
       "category": "ode",
       "expression": "d2y/dt2 + 2*zeta*omega*dy/dt + omega**2*y = 0",
       "display": "d²y/dt² + 2ζω·dy/dt + ω²·y = 0",
-      "params": ["zeta", "omega"],
-      "independent": ["t"],
-      "dependent": ["y"],
-      "description_zh": "阻尼振动 ODE，需同时给出初值 y(0) 与 y'(0)",
-      "description_en": "Damped oscillator ODE; requires both y(0) and y'(0)",
+      "params": [
+        "zeta",
+        "omega"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "阻尼振动 $\\ddot{y} + 2\\zeta\\omega\\dot{y} + \\omega^2 y = 0$，需要两个初值 $y(0)$ 与 $\\dot{y}(0)$。",
+      "description_en": "Damped oscillator $\\ddot{y} + 2\\zeta\\omega\\dot{y} + \\omega^2 y = 0$; needs both $y(0)$ and $\\dot{y}(0)$.",
       "expected_kind": "ode",
       "has_golden": true
     },
@@ -309,11 +457,17 @@
       "category": "ode",
       "expression": "d2y/dt2 + omega**2 * y = 0",
       "display": "d²y/dt² + ω²·y = 0",
-      "params": ["omega"],
-      "independent": ["t"],
-      "dependent": ["y"],
-      "description_zh": "无阻尼简谐振动，解析解 y = A·cos(ωt+φ)。旧版会静默注入 ζ=0.5 阻尼（缺陷 B-03）。",
-      "description_en": "Undamped harmonic oscillator, y = A·cos(ωt+φ). The legacy version injected ζ=0.5 (defect B-03).",
+      "params": [
+        "omega"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "y"
+      ],
+      "description_zh": "无阻尼简谐振动 $\\ddot{y} + \\omega^2 y = 0$，解析解 $y = A\\cos(\\omega t + \\varphi)$。\n\n旧版会静默注入 $\\zeta = 0.5$ 的阻尼（缺陷 B-03），振幅随时间衰减。",
+      "description_en": "Undamped harmonic oscillator $\\ddot{y} + \\omega^2 y = 0$ with $y = A\\cos(\\omega t + \\varphi)$.\n\nOld build silently injected damping $\\zeta = 0.5$ (defect B-03), so the amplitude decayed.",
       "expected_kind": "ode",
       "has_golden": true
     },
@@ -324,11 +478,18 @@
       "category": "pde",
       "expression": "du/dt = alpha * d2u/dx2",
       "display": "∂u/∂t = α·∂²u/∂x²",
-      "params": ["alpha"],
-      "independent": ["x", "t"],
-      "dependent": ["u"],
-      "description_zh": "一维热传导，可用 Crank–Nicolson 隐式格式求解",
-      "description_en": "1D heat equation, solvable with Crank–Nicolson",
+      "params": [
+        "alpha"
+      ],
+      "independent": [
+        "x",
+        "t"
+      ],
+      "dependent": [
+        "u"
+      ],
+      "description_zh": "一维热传导 $\\dfrac{\\partial u}{\\partial t} = \\alpha \\dfrac{\\partial^2 u}{\\partial x^2}$。",
+      "description_en": "1-D heat equation $\\dfrac{\\partial u}{\\partial t} = \\alpha \\dfrac{\\partial^2 u}{\\partial x^2}$.",
       "expected_kind": "pde",
       "has_golden": true
     },
@@ -339,11 +500,18 @@
       "category": "pde",
       "expression": "d2u/dt2 = c**2 * d2u/dx2",
       "display": "∂²u/∂t² = c²·∂²u/∂x²",
-      "params": ["c"],
-      "independent": ["x", "t"],
-      "dependent": ["u"],
-      "description_zh": "一维波动方程，显式格式需满足 CFL 条件 c·dt/dx ≤ 1",
-      "description_en": "1D wave equation; explicit scheme requires CFL c·dt/dx ≤ 1",
+      "params": [
+        "c"
+      ],
+      "independent": [
+        "x",
+        "t"
+      ],
+      "dependent": [
+        "u"
+      ],
+      "description_zh": "一维波动方程 $\\dfrac{\\partial^2 u}{\\partial t^2} = c^2 \\dfrac{\\partial^2 u}{\\partial x^2}$，显式格式需满足 CFL 条件 $c\\,\\Delta t/\\Delta x \\le 1$。",
+      "description_en": "1-D wave equation $\\dfrac{\\partial^2 u}{\\partial t^2} = c^2 \\dfrac{\\partial^2 u}{\\partial x^2}$; explicit schemes require $c\\,\\Delta t/\\Delta x \\le 1$.",
       "expected_kind": "pde",
       "has_golden": true
     },
@@ -354,11 +522,20 @@
       "category": "pde",
       "expression": "du/dt = D * d2u/dx2 + r * u * (1 - u/K)",
       "display": "∂u/∂t = D·∂²u/∂x² + r·u·(1-u/K)",
-      "params": ["D", "r", "K"],
-      "independent": ["x", "t"],
-      "dependent": ["u"],
-      "description_zh": "Fisher–KPP 反应扩散方程",
-      "description_en": "Fisher–KPP reaction–diffusion equation",
+      "params": [
+        "D",
+        "r",
+        "K"
+      ],
+      "independent": [
+        "x",
+        "t"
+      ],
+      "dependent": [
+        "u"
+      ],
+      "description_zh": "Fisher–KPP 反应扩散 $u_t = D u_{xx} + r u\\left(1 - \\frac{u}{K}\\right)$。",
+      "description_en": "Fisher–KPP reaction–diffusion $u_t = D u_{xx} + r u\\left(1 - \\frac{u}{K}\\right)$.",
       "expected_kind": "pde",
       "has_golden": false
     },
@@ -369,11 +546,19 @@
       "category": "pde",
       "expression": "du/dt = D * d2u/dx2 - v * du/dx",
       "display": "∂u/∂t = D·∂²u/∂x² - v·∂u/∂x",
-      "params": ["D", "v"],
-      "independent": ["x", "t"],
-      "dependent": ["u"],
-      "description_zh": "对流扩散方程。旧版因不含 alpha 关键词而误入反应扩散分支，对流项被丢弃（缺陷 B-05）。",
-      "description_en": "Convection–diffusion equation. The legacy version silently dropped the convection term (defect B-05).",
+      "params": [
+        "D",
+        "v"
+      ],
+      "independent": [
+        "x",
+        "t"
+      ],
+      "dependent": [
+        "u"
+      ],
+      "description_zh": "对流扩散 $u_t = D u_{xx} - v u_x$。\n\n旧版因表达式里不含 `alpha` 关键词而误入反应扩散分支，**对流项被丢弃**（缺陷 B-05）。",
+      "description_en": "Convection–diffusion $u_t = D u_{xx} - v u_x$.\n\nOld build matched on the keyword `alpha` and fell into the reaction–diffusion branch, **dropping the convection term** (defect B-05).",
       "expected_kind": "pde",
       "has_golden": false
     },
@@ -384,9 +569,16 @@
       "category": "algebraic",
       "expression": "y = a * x / (1 + b * x)",
       "display": "y = a·x ÷ (1 + b·x)",
-      "params": ["a", "b"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "a",
+        "b"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "朗缪尔吸附等温式",
       "description_en": "Langmuir adsorption isotherm",
       "expected_kind": "algebraic",
@@ -399,9 +591,16 @@
       "category": "algebraic",
       "expression": "v = Vmax * S / (Km + S)",
       "display": "v = Vmax·S ÷ (Km + S)",
-      "params": ["Vmax", "Km"],
-      "independent": ["S"],
-      "dependent": ["v"],
+      "params": [
+        "Vmax",
+        "Km"
+      ],
+      "independent": [
+        "S"
+      ],
+      "dependent": [
+        "v"
+      ],
       "description_zh": "酶动力学方程，S 为底物浓度",
       "description_en": "Enzyme kinetics; S is substrate concentration",
       "expected_kind": "algebraic",
@@ -414,9 +613,17 @@
       "category": "algebraic",
       "expression": "y = ymax * x**n / (Kd + x**n)",
       "display": "y = ymax·xⁿ ÷ (Kd + xⁿ)",
-      "params": ["ymax", "Kd", "n"],
-      "independent": ["x"],
-      "dependent": ["y"],
+      "params": [
+        "ymax",
+        "Kd",
+        "n"
+      ],
+      "independent": [
+        "x"
+      ],
+      "dependent": [
+        "y"
+      ],
       "description_zh": "协同结合曲线",
       "description_en": "Cooperative binding curve",
       "expected_kind": "algebraic",
@@ -429,9 +636,17 @@
       "category": "algebraic",
       "expression": "k = A * exp(-Ea / (R * T))",
       "display": "k = A·e^(-Ea/(R·T))",
-      "params": ["A", "Ea", "R"],
-      "independent": ["T"],
-      "dependent": ["k"],
+      "params": [
+        "A",
+        "Ea",
+        "R"
+      ],
+      "independent": [
+        "T"
+      ],
+      "dependent": [
+        "k"
+      ],
       "description_zh": "阿伦尼乌斯方程，温度 T 为自变量",
       "description_en": "Arrhenius equation; temperature T is the independent variable",
       "expected_kind": "algebraic",
@@ -444,11 +659,20 @@
       "category": "algebraic",
       "expression": "C = S * N(d1) - K * exp(-r * T) * N(d2)",
       "display": "C = S·N(d₁) - K·e^(-rT)·N(d₂)",
-      "params": ["K", "r", "T", "sigma"],
-      "independent": ["S"],
-      "dependent": ["C"],
-      "description_zh": "欧式看涨期权定价。N(·) 为标准正态累积分布函数，d1、d2 由 S、K、r、T、sigma 推导（方案 §6.3）。",
-      "description_en": "European call option pricing. N(·) is the standard normal CDF; d1 and d2 derive from S, K, r, T, sigma.",
+      "params": [
+        "K",
+        "r",
+        "T",
+        "sigma"
+      ],
+      "independent": [
+        "S"
+      ],
+      "dependent": [
+        "C"
+      ],
+      "description_zh": "欧式看涨期权 $C = S N(d_1) - K e^{-rT} N(d_2)$，其中 $d_{1,2} = \\dfrac{\\ln(S/K) + (r \\pm \\sigma^2/2)T}{\\sigma\\sqrt{T}}$。",
+      "description_en": "European call $C = S N(d_1) - K e^{-rT} N(d_2)$ with $d_{1,2} = \\dfrac{\\ln(S/K) + (r \\pm \\sigma^2/2)T}{\\sigma\\sqrt{T}}$.",
       "expected_kind": "algebraic",
       "has_golden": false,
       "derived": {
@@ -463,11 +687,21 @@
       "category": "ode_system",
       "expression": "dx/dt = sigma * (y - x); dy/dt = x * (rho - z) - y; dz/dt = x * y - beta * z",
       "display": "dx/dt = σ(y-x); dy/dt = x(ρ-z)-y; dz/dt = xy-βz",
-      "params": ["sigma", "rho", "beta"],
-      "independent": ["t"],
-      "dependent": ["x", "y", "z"],
-      "description_zh": "三元耦合混沌系统。旧版把它当作一阶标量 ODE，输出单条衰减曲线（缺陷 B-04）。",
-      "description_en": "Coupled 3D chaotic system. The legacy version treated it as a scalar first-order ODE (defect B-04).",
+      "params": [
+        "sigma",
+        "rho",
+        "beta"
+      ],
+      "independent": [
+        "t"
+      ],
+      "dependent": [
+        "x",
+        "y",
+        "z"
+      ],
+      "description_zh": "洛伦兹系统 $\\dot{x} = \\sigma(y-x)$、$\\dot{y} = x(\\rho - z) - y$、$\\dot{z} = xy - \\beta z$。\n\n旧版把它当作**一阶标量 ODE**，只输出一条衰减曲线（缺陷 B-04）。",
+      "description_en": "Lorenz system $\\dot{x} = \\sigma(y-x)$, $\\dot{y} = x(\\rho - z) - y$, $\\dot{z} = xy - \\beta z$.\n\nOld build treated it as a **scalar first-order ODE** and produced one decaying curve (defect B-04).",
       "expected_kind": "ode_system",
       "has_golden": false
     }

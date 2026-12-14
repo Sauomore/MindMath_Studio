@@ -1480,6 +1480,93 @@
         "title": "PdeSolveResponse",
         "type": "object"
       },
+      "PresetOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "dependent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "description_en": {
+            "title": "Description En",
+            "type": "string"
+          },
+          "description_zh": {
+            "title": "Description Zh",
+            "type": "string"
+          },
+          "display": {
+            "title": "Display",
+            "type": "string"
+          },
+          "expected_kind": {
+            "title": "Expected Kind",
+            "type": "string"
+          },
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "has_golden": {
+            "title": "Has Golden",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "independent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "latex": {
+            "default": "",
+            "title": "Latex",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_zh": {
+            "title": "Name Zh",
+            "type": "string"
+          },
+          "params": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Params",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name_zh",
+          "name_en",
+          "category",
+          "expression",
+          "display",
+          "params",
+          "independent",
+          "dependent",
+          "description_zh",
+          "description_en",
+          "expected_kind",
+          "has_golden"
+        ],
+        "title": "PresetOut",
+        "type": "object"
+      },
       "RowsPage": {
         "additionalProperties": false,
         "description": "行分页响应。使用键集翻页（``after_rid``）而非 OFFSET（§7.2）。",
@@ -2277,6 +2364,32 @@
         "summary": "Solve Parabolic Pde",
         "tags": [
           "kernel"
+        ]
+      }
+    },
+    "/api/v2/presets": {
+      "get": {
+        "description": "列出全部预设方程。\n\n中英文描述都返回，语言切换在客户端完成，不需要重新请求。",
+        "operationId": "list_presets_api_v2_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PresetOut"
+                  },
+                  "title": "Response List Presets Api V2 Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Presets",
+        "tags": [
+          "presets"
         ]
       }
     },
