@@ -48,6 +48,7 @@ class DatasetRepository:
                 kind="import",
                 summary=f"导入 {original_filename}",
                 row_count=row_count,
+                column_count=column_count,
             )
         )
         session.flush()

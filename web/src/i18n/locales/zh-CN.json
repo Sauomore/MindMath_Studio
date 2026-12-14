@@ -195,5 +195,73 @@
       "power": "幂律",
       "logistic": "逻辑斯蒂"
     }
+  },
+  "cleaning": {
+    "title": "清洗与编辑",
+    "subtitle": "当前版本 v{{version}}。所有操作作为一个变更集原子提交。",
+    "operation": "操作",
+    "column": "列",
+    "value": "取值",
+    "how": "判断",
+    "howAny": "任一为空",
+    "howAll": "全部为空",
+    "operator": "运算符",
+    "mode": "方式",
+    "modeKeep": "保留匹配",
+    "modeDrop": "剔除匹配",
+    "newName": "新列名",
+    "target": "目标类型",
+    "method": "方法",
+    "factor": "系数",
+    "add": "加入变更集",
+    "remove": "移除",
+    "apply": "应用 {{count}} 项变更",
+    "applying": "应用中…",
+    "pendingCount": "{{count}} 项待提交",
+    "multiHint": "不选则作用于全部列：",
+    "message": "变更说明",
+    "messageHint": "例如：清理异常温度",
+    "errorTitle": "操作失败",
+    "conflictTitle": "数据已被修改",
+    "conflictHint": "请刷新后基于最新版本重新提交——两次编辑不会被自动合并。",
+    "needNewName": "请填写新列名",
+    "history": "版本链",
+    "version": "版本",
+    "kind": "类型",
+    "summary": "说明",
+    "rows": "行数",
+    "columns": "列数",
+    "op": {
+      "fill_missing": "缺失值填充",
+      "drop_missing": "删除缺失行",
+      "drop_duplicates": "去重",
+      "filter": "筛选行",
+      "rename_column": "重命名列",
+      "cast_column": "类型转换",
+      "outliers": "异常值",
+      "normalize": "归一化"
+    },
+    "desc": {
+      "fill": "填充 {{column}} 的缺失（{{strategy}}）",
+      "dropMissing": "删除缺失行（{{how}}，{{count}} 列）",
+      "duplicates": "去重（{{count}} 列）",
+      "filter": "{{mode}} {{column}} {{operator}} 的行",
+      "rename": "{{column}} → {{next}}",
+      "cast": "{{column}} 转为 {{target}}",
+      "outliers": "异常值 {{method}}（{{action}}，系数 {{factor}}）",
+      "normalize": "{{column}} 归一化（{{method}}）"
+    },
+    "strategies": {
+      "mean": "均值",
+      "median": "中位数",
+      "zero": "0",
+      "ffill": "前值",
+      "value": "指定值"
+    },
+    "actions": {
+      "flag": "标记",
+      "drop": "删除",
+      "clip": "截断"
+    }
   }
 }

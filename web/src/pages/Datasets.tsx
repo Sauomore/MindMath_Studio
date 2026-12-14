@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiError, jobEventUrl } from "../api/client";
+import { CleaningPanel } from "../components/CleaningPanel";
 import {
   deleteDataset,
+  listVersions,
   formatBytes,
   formatCell,
   getRows,
@@ -12,6 +14,7 @@ import {
   listDatasets,
   type DatasetStats,
   type DatasetSummary,
+  type DatasetVersion,
   type JobStatus,
   type RowsPage,
 } from "../api/datasets";
@@ -71,6 +74,7 @@ export function Datasets() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [page, setPage] = useState<RowsPage | null>(null);
   const [stats, setStats] = useState<DatasetStats | null>(null);
+  const [versions, setVersions] = useState<DatasetVersion[]>([]);
   const [upload, setUpload] = useState<UploadState | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,12 +105,14 @@ export function Datasets() {
     setPage(null);
     setStats(null);
     try {
-      const [rows, statistics] = await Promise.all([
+      const [rows, statistics, history] = await Promise.all([
         getRows(id, { limit: PAGE_SIZE }),
         getStats(id),
+        listVersions(id),
       ]);
       setPage(rows);
       setStats(statistics);
+      setVersions(history);
     } catch (cause) {
       setError(cause instanceof ApiError ? cause : new ApiError(null, String(cause)));
     }
@@ -306,6 +312,26 @@ export function Datasets() {
           </div>
         )}
       </section>
+
+      {selectedId && (
+        <CleaningPanel
+          datasetId={selectedId}
+          version={datasets.find((item) => item.id === selectedId)?.version ?? 1}
+          columns={page?.columns ?? []}
+          versions={versions}
+          onApplied={() => {
+            void refresh();
+            if (selectedId) {
+              void openDataset(selectedId);
+            }
+          }}
+          onReloadVersions={() => {
+            if (selectedId) {
+              void listVersions(selectedId).then(setVersions).catch(() => setVersions([]));
+            }
+          }}
+        />
+      )}
 
       {page && (
         <section className="card card--plain">

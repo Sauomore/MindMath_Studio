@@ -1,6 +1,6 @@
 /** 数据集 API 的类型化封装（与后端 schemas/dataset.py 对应）。 */
 
-import { apiDelete, apiGet, apiUpload } from "./client";
+import { apiDelete, apiGet, apiPost, apiUpload } from "./client";
 
 export interface DatasetSummary {
   id: string;
@@ -130,4 +130,58 @@ export function formatCell(value: Cell): string {
     return value ? "true" : "false";
   }
   return value;
+}
+
+// ── 清洗编辑（P1-b）───────────────────────────────────────────
+export type EditOperation =
+  | { op: "fill_missing"; column: string; strategy: "mean" | "median" | "zero" | "ffill" | "value"; value?: number | string | null }
+  | { op: "drop_missing"; columns: string[]; how: "any" | "all" }
+  | { op: "drop_duplicates"; columns: string[] }
+  | {
+      op: "filter";
+      column: string;
+      operator: ">" | ">=" | "<" | "<=" | "==" | "!=" | "is_null" | "not_null";
+      value?: number | string | null;
+      mode: "keep" | "drop";
+    }
+  | { op: "rename_column"; column: string; new_name: string }
+  | { op: "cast_column"; column: string; target: "double" | "float" | "bigint" | "integer" | "varchar" | "text" | "boolean" | "date" | "timestamp" }
+  | { op: "outliers"; columns: string[]; method: "iqr" | "zscore" | "mad"; action: "flag" | "drop" | "clip"; factor: number }
+  | { op: "normalize"; column: string; method: "minmax" | "zscore" };
+
+export interface EditResult {
+  dataset_id: string;
+  version: number;
+  row_count: number;
+  column_count: number;
+  rows_before: number;
+  columns_before: number;
+  summaries: string[];
+  warnings: string[];
+}
+
+export interface DatasetVersion {
+  version: number;
+  kind: string;
+  summary: string;
+  row_count: number;
+  column_count: number;
+  created_at: string | null;
+}
+
+export function applyEdits(
+  id: string,
+  baseVersion: number,
+  operations: EditOperation[],
+  message = "",
+): Promise<EditResult> {
+  return apiPost<EditResult>(`/api/v2/datasets/${encodeURIComponent(id)}/edits`, {
+    base_version: baseVersion,
+    operations,
+    message,
+  });
+}
+
+export function listVersions(id: string): Promise<DatasetVersion[]> {
+  return apiGet<DatasetVersion[]>(`/api/v2/datasets/${encodeURIComponent(id)}/versions`);
 }

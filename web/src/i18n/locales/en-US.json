@@ -195,5 +195,73 @@
       "power": "Power law",
       "logistic": "Logistic"
     }
+  },
+  "cleaning": {
+    "title": "Cleaning & editing",
+    "subtitle": "Version v{{version}}. All operations commit as one atomic changeset.",
+    "operation": "Operation",
+    "column": "Column",
+    "value": "Value",
+    "how": "Rule",
+    "howAny": "any missing",
+    "howAll": "all missing",
+    "operator": "Operator",
+    "mode": "Mode",
+    "modeKeep": "keep matching",
+    "modeDrop": "drop matching",
+    "newName": "New name",
+    "target": "Target type",
+    "method": "Method",
+    "factor": "Factor",
+    "add": "Add to changeset",
+    "remove": "Remove",
+    "apply": "Apply {{count}} change(s)",
+    "applying": "Applying…",
+    "pendingCount": "{{count}} pending",
+    "multiHint": "Leave empty to apply to all columns:",
+    "message": "Note",
+    "messageHint": "e.g. clean outlier temperatures",
+    "errorTitle": "Operation failed",
+    "conflictTitle": "Dataset was modified",
+    "conflictHint": "Refresh and resubmit against the latest version — edits are never merged silently.",
+    "needNewName": "Please enter a new column name",
+    "history": "Version history",
+    "version": "Version",
+    "kind": "Kind",
+    "summary": "Summary",
+    "rows": "Rows",
+    "columns": "Columns",
+    "op": {
+      "fill_missing": "Fill missing",
+      "drop_missing": "Drop missing rows",
+      "drop_duplicates": "Deduplicate",
+      "filter": "Filter rows",
+      "rename_column": "Rename column",
+      "cast_column": "Cast type",
+      "outliers": "Outliers",
+      "normalize": "Normalize"
+    },
+    "desc": {
+      "fill": "Fill {{column}} missing values ({{strategy}})",
+      "dropMissing": "Drop missing rows ({{how}}, {{count}} columns)",
+      "duplicates": "Deduplicate on {{count}} column(s)",
+      "filter": "{{mode}} rows where {{column}} {{operator}}",
+      "rename": "{{column}} → {{next}}",
+      "cast": "Cast {{column}} to {{target}}",
+      "outliers": "Outliers via {{method}} ({{action}}, factor {{factor}})",
+      "normalize": "Normalize {{column}} ({{method}})"
+    },
+    "strategies": {
+      "mean": "mean",
+      "median": "median",
+      "zero": "zero",
+      "ffill": "forward fill",
+      "value": "fixed value"
+    },
+    "actions": {
+      "flag": "flag",
+      "drop": "drop",
+      "clip": "clip"
+    }
   }
 }
