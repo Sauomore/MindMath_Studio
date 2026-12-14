@@ -118,6 +118,7 @@ class DiagnosticsService:
         checks.append(self._duckdb_check())
         checks.append(self._kernel_check())
         checks.append(self._ode_check())
+        checks.append(self._fit_check())
         checks.extend(self._golden_metric_checks())
         return SelfTestReport(checks=tuple(checks))
 
@@ -145,6 +146,24 @@ class DiagnosticsService:
             )
         except Exception as exc:
             return SelfTestCheck("ODE 求解器", False, f"不可用: {exc}")
+
+    @staticmethod
+    def _fit_check() -> SelfTestCheck:
+        """真跑一次最小二乘拟合：验证 scipy.optimize 与统计量在打包后可用。"""
+        try:
+            from mindmath.kernel.fitting.solve import FitRequest, fit_model
+
+            x = [0.0, 0.5, 1.0, 1.5, 2.0]
+            y = [2.0 * value + 1.0 for value in x]
+            result = fit_model(FitRequest(model="y = m * x + c", x=x, y=y))
+            ok = abs(result.parameter("m").value - 2.0) < 1e-6
+            return SelfTestCheck(
+                "拟合引擎",
+                ok,
+                f"m={result.parameter('m').value:.6f} c={result.parameter('c').value:.6f}",
+            )
+        except Exception as exc:
+            return SelfTestCheck("拟合引擎", False, f"不可用: {exc}")
 
     @staticmethod
     def _kernel_check() -> SelfTestCheck:

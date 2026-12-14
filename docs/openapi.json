@@ -467,6 +467,233 @@
         "title": "EventHitOut",
         "type": "object"
       },
+      "FitRequestModel": {
+        "description": "对 ``y = f(x)`` 做最小二乘拟合。",
+        "properties": {
+          "bounds": {
+            "additionalProperties": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Bounds",
+            "type": "object"
+          },
+          "dependent": {
+            "default": [
+              "y"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "independent": {
+            "default": [
+              "x"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "model": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "p0": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "P0",
+            "type": "object"
+          },
+          "params": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Params",
+            "type": "array"
+          },
+          "sigma": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sigma"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200000,
+            "minItems": 3,
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200000,
+            "minItems": 3,
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "x",
+          "y"
+        ],
+        "title": "FitRequestModel",
+        "type": "object"
+      },
+      "FitResponse": {
+        "properties": {
+          "aic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aic"
+          },
+          "bic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bic"
+          },
+          "converged": {
+            "title": "Converged",
+            "type": "boolean"
+          },
+          "dof": {
+            "title": "Dof",
+            "type": "integer"
+          },
+          "iterations": {
+            "title": "Iterations",
+            "type": "integer"
+          },
+          "latex": {
+            "default": "",
+            "title": "Latex",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "params": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterOut"
+            },
+            "title": "Params",
+            "type": "array"
+          },
+          "predictions": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Predictions",
+            "type": "array"
+          },
+          "r2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R2"
+          },
+          "residuals": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Residuals",
+            "type": "array"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          },
+          "sse": {
+            "title": "Sse",
+            "type": "number"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "params",
+          "predictions",
+          "residuals",
+          "sse",
+          "rmse",
+          "r2",
+          "aic",
+          "bic",
+          "n",
+          "dof",
+          "iterations",
+          "converged"
+        ],
+        "title": "FitResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1019,6 +1246,58 @@
           "stiffness_ratio"
         ],
         "title": "OdeSolveResponse",
+        "type": "object"
+      },
+      "ParameterOut": {
+        "properties": {
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "standard_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Error"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "standard_error"
+        ],
+        "title": "ParameterOut",
         "type": "object"
       },
       "PdeSolveRequest": {
@@ -1828,6 +2107,48 @@
           }
         },
         "summary": "Evaluate Expression",
+        "tags": [
+          "kernel"
+        ]
+      }
+    },
+    "/api/v2/kernel/fit": {
+      "post": {
+        "description": "非线性最小二乘拟合（P4）。\n\n`r2` / `aic` / `bic` 为 `null` 表示该统计量在当前数据上无定义\n（`SS_tot = 0` 或完美拟合），原因写在 `warnings` 里——拟合本身仍是成功的。",
+        "operationId": "fit_curve_api_v2_kernel_fit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FitRequestModel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Fit Curve",
         "tags": [
           "kernel"
         ]

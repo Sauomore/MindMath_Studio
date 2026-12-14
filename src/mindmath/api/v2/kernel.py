@@ -11,8 +11,10 @@ from fastapi import APIRouter
 from mindmath.kernel.algebra.curve import evaluate_curve
 from mindmath.kernel.expr.ir import build_ir
 from mindmath.kernel.expr.parser import parse_equation
+from mindmath.kernel.fitting.solve import FitRequest, fit_model
 from mindmath.kernel.ode.solve import OdeRequest, solve_ode
 from mindmath.kernel.pde.solve import PdeRequest, solve_pde
+from mindmath.schemas.fitting import FitRequestModel, FitResponse, ParameterOut
 from mindmath.schemas.kernel import (
     CurveRequest,
     CurveResponse,
@@ -158,4 +160,51 @@ def evaluate_expression(payload: CurveRequest) -> CurveResponse:
             DomainPoint(position=issue.position, reason=issue.reason, expression=issue.expression)
             for issue in curve.issues
         ),
+    )
+
+
+@router.post("/kernel/fit", response_model=FitResponse)
+def fit_curve(payload: FitRequestModel) -> FitResponse:
+    """非线性最小二乘拟合（P4）。
+
+    `r2` / `aic` / `bic` 为 `null` 表示该统计量在当前数据上无定义
+    （`SS_tot = 0` 或完美拟合），原因写在 `warnings` 里——拟合本身仍是成功的。
+    """
+    result = fit_model(
+        FitRequest(
+            model=payload.model,
+            x=payload.x,
+            y=payload.y,
+            params=payload.params,
+            p0=payload.p0,
+            bounds=payload.bounds,
+            sigma=payload.sigma,
+            dependent=payload.dependent,
+            independent=payload.independent,
+        )
+    )
+    return FitResponse(
+        params=tuple(
+            ParameterOut(
+                name=estimate.name,
+                value=estimate.value,
+                standard_error=estimate.standard_error,
+                lower=estimate.lower,
+                upper=estimate.upper,
+            )
+            for estimate in result.params
+        ),
+        predictions=result.predictions,
+        residuals=result.residuals,
+        sse=result.sse,
+        rmse=result.rmse,
+        r2=result.r2,
+        aic=result.aic,
+        bic=result.bic,
+        n=result.n,
+        dof=result.dof,
+        iterations=result.iterations,
+        converged=result.converged,
+        latex=result.latex,
+        warnings=result.warnings,
     )
