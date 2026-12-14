@@ -115,8 +115,26 @@ class DiagnosticsService:
             )
         )
 
+        checks.append(self._duckdb_check())
         checks.extend(self._golden_metric_checks())
         return SelfTestReport(checks=tuple(checks))
+
+    @staticmethod
+    def _duckdb_check() -> SelfTestCheck:
+        """DuckDB 往返：打包后最容易缺的就是这类带原生二进制的依赖。"""
+        try:
+            import duckdb
+
+            connection = duckdb.connect(":memory:")
+            try:
+                connection.execute("CREATE TABLE t AS SELECT * FROM (VALUES (1),(2),(3)) v(x)")
+                row = connection.execute("SELECT count(*) FROM t").fetchone()
+            finally:
+                connection.close()
+            ok = bool(row and row[0] == 3)
+            return SelfTestCheck("DuckDB 引擎", ok, f"duckdb {duckdb.__version__}")
+        except Exception as exc:
+            return SelfTestCheck("DuckDB 引擎", False, f"不可用: {exc}")
 
     @staticmethod
     def _golden_metric_checks() -> list[SelfTestCheck]:

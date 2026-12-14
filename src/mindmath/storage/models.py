@@ -1,16 +1,24 @@
 """ORM 模型。
 
-P0 期只有一张 ``app_meta``（键值对），用于存放需要跨启动保留的少量状态。
-业务表（dataset / view / equation / ml_model / job）在 P1–P4 逐期加入，
-每次新增都配一条 Alembic 迁移。
+P0 期只有 ``app_meta``；P1 引入数据集与版本：
+``dataset`` 记录数据集元数据，``dataset_version`` 记录不可变的版本链
+（导入、清洗、编辑各产生一个新版本，方案 §7.1）。
 """
 
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, func
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import (
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -27,3 +35,62 @@ class AppMeta(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class Dataset(Base):
+    """一个已导入的数据集。
+
+    ``version`` 是当前版本号，每次产生新版本（清洗/编辑）自增；
+    DuckDB 文件按 ``id`` 命名，删除数据集时同步删除文件。
+    """
+
+    __tablename__ = "dataset"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    original_filename: Mapped[str] = mapped_column(String(512), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    row_count: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    column_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    encoding: Mapped[str] = mapped_column(String(32), nullable=False, default="utf-8")
+    delimiter: Mapped[str] = mapped_column(String(8), nullable=False, default=",")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="ready")
+    # 导入告警（JSON 数组字符串），例如「跳过了 3 个畸形行」
+    warnings: Mapped[str] = mapped_column(String(2048), nullable=False, default="[]")
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+    versions: Mapped[list[DatasetVersion]] = relationship(
+        back_populates="dataset", cascade="all, delete-orphan"
+    )
+
+
+class DatasetVersion(Base):
+    """数据集版本链中的一环。
+
+    P1 目前只写入「import」版本；清洗与编辑在 P1 后续切片中追加。
+    保留此表是为了让「回退到某版本」与「可重现」从一开始就有位置。
+    """
+
+    __tablename__ = "dataset_version"
+    __table_args__ = (UniqueConstraint("dataset_id", "version", name="uq_dataset_version"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    dataset_id: Mapped[str] = mapped_column(
+        String(32), ForeignKey("dataset.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    summary: Mapped[str] = mapped_column(String(512), nullable=False, default="")
+    row_count: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    dataset: Mapped[Dataset] = relationship(back_populates="versions")

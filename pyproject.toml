@@ -29,19 +29,22 @@ dependencies = [
   "pydantic-settings>=2.3",
   "sqlalchemy>=2.0",
   "alembic>=1.13",
+  "duckdb>=1.0",
+  "python-multipart>=0.0.9",
   "pywebview>=5.3; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
-# 科学计算与数据层（P1 起启用）
+# 科学计算栈（P2 起启用）。
+# 注意：pyarrow 暂不引入——P1 的 DuckDB 往返用原生 fetch 即可，
+# 省下约 120 MB 打包体积（方案 §10.3.1 指出的最大体积杠杆）。
+# 若后续确实需要 Arrow 零拷贝，再按需引入。
 sci = [
   "numpy>=2.0",
   "pandas>=2.2",
   "scipy>=1.13",
   "sympy>=1.12",
   "scikit-learn>=1.5",
-  "pyarrow>=16",
-  "duckdb>=1.0",
   "pint>=0.24",
 ]
 dev = [

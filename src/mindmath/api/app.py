@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
@@ -17,7 +19,10 @@ from mindmath.api.errors import register_exception_handlers
 from mindmath.api.middleware import TokenAuthMiddleware, TraceMiddleware
 from mindmath.api.v2 import router as v2_router
 from mindmath.config import AppConfig, web_dist
+from mindmath.data.duck import DuckDBRegistry
+from mindmath.services.dataset_service import DatasetService
 from mindmath.services.diagnostics import DiagnosticsService
+from mindmath.worker.pool import JobPool
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +69,24 @@ def _mount_frontend(app: FastAPI) -> None:
 
 def create_app(cfg: AppConfig) -> FastAPI:
     docs_enabled = cfg.dev_mode
+
+    registry = DuckDBRegistry(
+        memory_limit=cfg.duck_memory_limit,
+        threads=cfg.duck_threads,
+        temp_dir=cfg.paths.cache / "duckdb_tmp",
+    )
+    datasets = DatasetService(cfg, registry)
+    jobs = JobPool(max_workers=2)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        try:
+            yield
+        finally:
+            # 退出编排（§4.2）：先取消在跑作业，再关闭数据库连接
+            jobs.shutdown()
+            registry.close_all()
+
     app = FastAPI(
         title=APP_NAME,
         version=__version__,
@@ -71,10 +94,14 @@ def create_app(cfg: AppConfig) -> FastAPI:
         docs_url="/api/v2/docs" if docs_enabled else None,
         redoc_url=None,
         openapi_url="/api/v2/openapi.json" if docs_enabled else None,
+        lifespan=lifespan,
     )
 
     app.state.config = cfg
     app.state.diagnostics = DiagnosticsService(cfg)
+    app.state.datasets = datasets
+    app.state.jobs = jobs
+    app.state.duck = registry
 
     # 开发模式下把 API 文档设为公开：它只暴露 schema，不含用户数据，
     # 且浏览器无法携带 X-MM-Token 访问 /docs 页面。

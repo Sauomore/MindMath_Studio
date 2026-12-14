@@ -95,7 +95,33 @@ scripts/              校验与生成脚本
 
 ## 当前进度
 
-P0 已完成：应用骨架、三种运行模式、令牌鉴权、统一错误体、SQLite + 迁移、
-31 条预设方程资源化、双语前端骨架、CI 流水线、PyInstaller 与 NSIS 配置。
+**P0（基座）已完成**：应用骨架、三种运行模式、令牌鉴权、统一错误体、
+SQLite + Alembic 迁移、31 条预设方程资源化、双语前端骨架、CI 流水线、
+PyInstaller 与 NSIS 配置。
 
-P1 起按方案 §12 推进。
+**P1（数据层）进行中**，已完成第一个纵向切片：
+
+- DuckDB 连接注册表（同进程同一文件只开一个连接）
+- 导入流水线：编码探测（UTF-8 / GB18030 / UTF-16）→ 分隔符按「列数一致性」判定
+  → 流式转码（可进度、可取消）→ 落表并生成稳定行标识 `__rid`
+- 作业系统：线程池 + SSE 进度 + 协作式取消 + 结构化失败
+- 键集分页（`after_rid`）而非 `OFFSET`；`SUMMARIZE` 下推统计
+- 前端数据集页：上传 → 进度条 → 列表 → 预览 → 统计 → 删除
+
+P1 剩余：窗口化编辑（变更集 + 乐观并发）、8 种清洗操作、虚拟化滚动表格。
+
+### 数据层 API 速查
+
+```
+POST   /api/v2/datasets/import          上传并导入（返回 202 + job_id）
+GET    /api/v2/datasets                 数据集列表
+GET    /api/v2/datasets/{id}            详情
+GET    /api/v2/datasets/{id}/columns    列定义
+GET    /api/v2/datasets/{id}/rows       行分页（limit + after_rid）
+GET    /api/v2/datasets/{id}/stats      描述性统计
+DELETE /api/v2/datasets/{id}            删除（同时删掉 DuckDB 文件）
+
+GET    /api/v2/jobs/{id}                作业状态
+GET    /api/v2/jobs/{id}/events         SSE 进度流（令牌走查询参数）
+POST   /api/v2/jobs/{id}/cancel         请求取消
+```

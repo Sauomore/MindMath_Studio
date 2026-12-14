@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./components/Icon";
 import { RoadmapCard } from "./components/RoadmapCard";
 import { SUPPORTED_LANGUAGES, type SupportedLanguage } from "./i18n";
+import { Datasets } from "./pages/Datasets";
 import { Workbench } from "./pages/Workbench";
 
 interface NavItem {
@@ -14,7 +15,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { key: "workbench", icon: "grid", ready: true },
-  { key: "data", icon: "table", ready: false },
+  { key: "data", icon: "table", ready: true },
   { key: "equations", icon: "function", ready: false },
   { key: "solve", icon: "play", ready: false },
   { key: "fit", icon: "chart", ready: false },
@@ -91,6 +92,8 @@ export default function App() {
               <Workbench />
               <RoadmapCard />
             </div>
+          ) : active === "data" ? (
+            <Datasets />
           ) : (
             <section className="card">
               <h2>{t(`nav.${active}`)}</h2>

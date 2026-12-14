@@ -2,7 +2,7 @@
   "app": {
     "name": "MindMath Studio",
     "tagline": "A research-grade desktop computing platform",
-    "phase": "P0 · Foundation"
+    "phase": "P1 · Data layer"
   },
   "nav": {
     "workbench": "Workbench",
@@ -32,20 +32,52 @@
     "missing": "missing",
     "traceId": "Trace ID"
   },
+  "data": {
+    "title": "Datasets",
+    "subtitle": "Import CSV/TSV to browse and summarise; data lives in DuckDB, not in memory",
+    "import": "Import CSV/TSV",
+    "uploading": "Importing…",
+    "empty": "No datasets yet. Use “Import CSV/TSV” to get started.",
+    "delete": "Delete",
+    "confirmDelete": "Delete this dataset? This cannot be undone.",
+    "errorTitle": "Operation failed",
+    "preview": "Preview",
+    "previewSub": "Showing {{shown}} of {{total}} rows",
+    "loadMore": "Load more",
+    "stats": "Descriptive statistics",
+    "col": {
+      "name": "Name",
+      "rows": "Rows",
+      "columns": "Columns",
+      "encoding": "Encoding / delimiter",
+      "size": "Size",
+      "created": "Imported",
+      "actions": "Actions"
+    },
+    "statsCol": {
+      "type": "Type",
+      "count": "Non-null",
+      "nullPct": "Nulls",
+      "mean": "Mean",
+      "min": "Min",
+      "q50": "Median",
+      "max": "Max"
+    }
+  },
+  "roadmap": {
+    "title": "Roadmap",
+    "subtitle": "P0 foundation and the P1 import path are done; the rest follows §12",
+    "data": "P1 · Data: windowed editing, changesets, eight cleaning operations",
+    "kernel": "P2 · Kernel: safe expression parsing, type classification, golden regression",
+    "solve": "P3 · Solve: stiffness detection, events, PDE boundaries and CFL checks",
+    "dist": "P5 · Ship: PyInstaller portable build and NSIS installer"
+  },
   "common": {
     "language": "Language",
     "seconds": "s",
     "items": ""
   },
-  "roadmap": {
-    "title": "Roadmap",
-    "subtitle": "P0 foundation is done; the phases below follow §12 of the plan",
-    "data": "P1 · Data: DuckDB streaming import, virtualized grid, windowed editing",
-    "kernel": "P2 · Kernel: safe expression parsing, type classification, golden regression",
-    "solve": "P3 · Solve: stiffness detection, events, PDE boundaries and CFL checks",
-    "dist": "P5 · Ship: PyInstaller portable build and NSIS installer"
-  },
   "footer": {
-    "builtWith": "Backend FastAPI · Frontend React + Vite · Shell pywebview"
+    "builtWith": "Backend FastAPI + DuckDB · Frontend React + Vite · Shell pywebview"
   }
 }

@@ -107,11 +107,25 @@ class AppConfig:
     log_level: str = "INFO"
     session_token: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     portable: bool = False
+    # DuckDB 资源上限：本地桌面工具不应吃满内存（方案 §7.2）
+    duck_memory_limit: str = "2GB"
+    duck_threads: int = 4
+    # 单次导入的字节上限，防止误传超大文件耗尽磁盘
+    max_import_bytes: int = 8 * 1024**3
 
     # ── 派生属性 ────────────────────────────────────────────────
     @property
     def is_desktop(self) -> bool:
         return self.mode == "desktop"
+
+    @property
+    def datasets_dir(self) -> Path:
+        return self.paths.datasets
+
+    @property
+    def staging_dir(self) -> Path:
+        """导入转码的临时目录；导入结束即清理。"""
+        return self.paths.cache / "staging"
 
     @property
     def base_url(self) -> str:

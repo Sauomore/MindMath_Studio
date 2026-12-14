@@ -5,21 +5,24 @@ from __future__ import annotations
 from mindmath.storage import get_schema_revision, init_storage, session_scope
 from mindmath.storage.models import AppMeta
 
+# 迁移头版本。新增迁移时必须同步更新——这是一个有意的「变更提醒」。
+EXPECTED_SCHEMA = 2
+
 
 def test_migration_creates_schema(cfg) -> None:
-    assert init_storage(cfg) == 1
+    assert init_storage(cfg) == EXPECTED_SCHEMA
     assert cfg.paths.db_file.is_file()
 
 
 def test_init_is_idempotent(cfg) -> None:
     first = init_storage(cfg)
     second = init_storage(cfg)
-    assert first == second == 1
+    assert first == second == EXPECTED_SCHEMA
 
 
 def test_schema_revision_readable(cfg) -> None:
     init_storage(cfg)
-    assert get_schema_revision() == 1
+    assert get_schema_revision() == EXPECTED_SCHEMA
 
 
 def test_session_roundtrip(cfg) -> None:

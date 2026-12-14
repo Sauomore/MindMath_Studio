@@ -2,7 +2,7 @@
   "app": {
     "name": "MindMath Studio",
     "tagline": "科研级桌面科学计算平台",
-    "phase": "P0 基座期"
+    "phase": "P1 数据层"
   },
   "nav": {
     "workbench": "工作台",
@@ -32,20 +32,52 @@
     "missing": "缺失",
     "traceId": "追踪 ID"
   },
+  "data": {
+    "title": "数据集",
+    "subtitle": "导入 CSV/TSV 后即可查看、统计与编辑；数据存于 DuckDB，不占内存",
+    "import": "导入 CSV/TSV",
+    "uploading": "正在导入…",
+    "empty": "还没有数据集。点击右上角「导入 CSV/TSV」开始。",
+    "delete": "删除",
+    "confirmDelete": "确定要删除这个数据集吗？此操作不可撤销。",
+    "errorTitle": "操作失败",
+    "preview": "数据预览",
+    "previewSub": "已显示 {{shown}} 行，共 {{total}} 行",
+    "loadMore": "加载更多",
+    "stats": "描述性统计",
+    "col": {
+      "name": "名称",
+      "rows": "行数",
+      "columns": "列数",
+      "encoding": "编码 / 分隔符",
+      "size": "大小",
+      "created": "导入时间",
+      "actions": "操作"
+    },
+    "statsCol": {
+      "type": "类型",
+      "count": "非空数",
+      "nullPct": "缺失率",
+      "mean": "均值",
+      "min": "最小值",
+      "q50": "中位数",
+      "max": "最大值"
+    }
+  },
+  "roadmap": {
+    "title": "后续分期",
+    "subtitle": "P0 基座与 P1 数据层导入链路已完成；以下分期按方案 §12 推进",
+    "data": "P1 · 数据层：窗口化编辑、变更集提交、8 种清洗操作",
+    "kernel": "P2 · 内核：安全表达式解析、方程分类判定、黄金回归",
+    "solve": "P3 · 求解：刚性判定、事件检测、PDE 边界条件与 CFL 校验",
+    "dist": "P5 · 分发：PyInstaller 绿色版与 NSIS 安装器"
+  },
   "common": {
     "language": "语言",
     "seconds": "秒",
     "items": "条"
   },
-  "roadmap": {
-    "title": "后续分期",
-    "subtitle": "P0 基座已完成；以下分期按方案 §12 推进",
-    "data": "P1 · 数据层：DuckDB 流式导入、虚拟化表格、窗口化编辑",
-    "kernel": "P2 · 内核：安全表达式解析、方程分类判定、黄金回归",
-    "solve": "P3 · 求解：刚性判定、事件检测、PDE 边界条件与 CFL 校验",
-    "dist": "P5 · 分发：PyInstaller 绿色版与 NSIS 安装器"
-  },
   "footer": {
-    "builtWith": "后端 FastAPI · 前端 React + Vite · 桌面外壳 pywebview"
+    "builtWith": "后端 FastAPI + DuckDB · 前端 React + Vite · 桌面外壳 pywebview"
   }
 }
