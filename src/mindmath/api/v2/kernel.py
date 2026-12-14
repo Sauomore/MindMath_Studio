@@ -12,6 +12,7 @@ from mindmath.kernel.algebra.curve import evaluate_curve
 from mindmath.kernel.expr.ir import build_ir
 from mindmath.kernel.expr.parser import parse_equation
 from mindmath.kernel.ode.solve import OdeRequest, solve_ode
+from mindmath.kernel.pde.solve import PdeRequest, solve_pde
 from mindmath.schemas.kernel import (
     CurveRequest,
     CurveResponse,
@@ -20,8 +21,43 @@ from mindmath.schemas.kernel import (
     InspectResponse,
 )
 from mindmath.schemas.ode import OdeSolveRequest, OdeSolveResponse
+from mindmath.schemas.pde import PdeSolveRequest, PdeSolveResponse
 
 router = APIRouter(tags=["kernel"])
+
+
+@router.post("/kernel/pde", response_model=PdeSolveResponse)
+def solve_parabolic_pde(payload: PdeSolveRequest) -> PdeSolveResponse:
+    """求解一维抛物型方程（P3）。
+
+    显式格式的稳定性条件在推进之前校验：步长超限时直接报错并给出建议值，
+    而不是算出一堆指数放大的噪声再交给用户。
+    """
+    solution = solve_pde(
+        PdeRequest(
+            expression=payload.expression,
+            x_span=payload.x_span,
+            t_span=payload.t_span,
+            initial=payload.initial,
+            nx=payload.nx,
+            dt=payload.dt,
+            params=payload.params,
+            boundary=payload.boundary,
+            snapshots=payload.snapshots,
+        )
+    )
+    return PdeSolveResponse(
+        x=solution.x,
+        t=solution.t,
+        u=solution.u,
+        nx=solution.nx,
+        nt=solution.nt,
+        dx=solution.dx,
+        dt=solution.dt,
+        method=solution.method,
+        cfl=solution.cfl,
+        warnings=solution.warnings,
+    )
 
 
 @router.post("/kernel/ode", response_model=OdeSolveResponse)

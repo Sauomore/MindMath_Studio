@@ -953,6 +953,186 @@
         "title": "OdeSolveResponse",
         "type": "object"
       },
+      "PdeSolveRequest": {
+        "description": "``du/dt = R(u, u_x, u_xx, x, t)`` 的一次求解。",
+        "properties": {
+          "boundary": {
+            "default": [
+              0.0,
+              0.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Boundary",
+            "type": "array"
+          },
+          "dt": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dt"
+          },
+          "expression": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "initial": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Initial",
+            "type": "string"
+          },
+          "nx": {
+            "default": 101,
+            "maximum": 4000.0,
+            "minimum": 8.0,
+            "title": "Nx",
+            "type": "integer"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "snapshots": {
+            "default": 21,
+            "maximum": 500.0,
+            "minimum": 2.0,
+            "title": "Snapshots",
+            "type": "integer"
+          },
+          "t_span": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "T Span",
+            "type": "array"
+          },
+          "x_span": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "X Span",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expression",
+          "x_span",
+          "t_span",
+          "initial"
+        ],
+        "title": "PdeSolveRequest",
+        "type": "object"
+      },
+      "PdeSolveResponse": {
+        "properties": {
+          "cfl": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Cfl",
+            "type": "object"
+          },
+          "dt": {
+            "title": "Dt",
+            "type": "number"
+          },
+          "dx": {
+            "title": "Dx",
+            "type": "number"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "nt": {
+            "title": "Nt",
+            "type": "integer"
+          },
+          "nx": {
+            "title": "Nx",
+            "type": "integer"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "u": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "U",
+            "type": "array"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "t",
+          "u",
+          "nx",
+          "nt",
+          "dx",
+          "dt",
+          "method",
+          "cfl"
+        ],
+        "title": "PdeSolveResponse",
+        "type": "object"
+      },
       "RowsPage": {
         "additionalProperties": false,
         "description": "行分页响应。使用键集翻页（``after_rid``）而非 OFFSET（§7.2）。",
@@ -1664,6 +1844,48 @@
           }
         },
         "summary": "Solve Initial Value Problem",
+        "tags": [
+          "kernel"
+        ]
+      }
+    },
+    "/api/v2/kernel/pde": {
+      "post": {
+        "description": "求解一维抛物型方程（P3）。\n\n显式格式的稳定性条件在推进之前校验：步长超限时直接报错并给出建议值，\n而不是算出一堆指数放大的噪声再交给用户。",
+        "operationId": "solve_parabolic_pde_api_v2_kernel_pde_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PdeSolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PdeSolveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solve Parabolic Pde",
         "tags": [
           "kernel"
         ]
