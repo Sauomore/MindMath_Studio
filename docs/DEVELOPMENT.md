@@ -121,8 +121,19 @@ PyInstaller 与 NSIS 配置。
 - 端点 `POST /api/v2/kernel/inspect`、`POST /api/v2/kernel/curve`。
 - 内核测试覆盖率 **93%**（目标 ≥90%）。
 
+**P3（ODE 求解器）已完成 ODE 部分**：
+
+- `kernel/ode/system.py`：IR → 一阶方程组（纯代数变形，不掺预设）。
+  多阶导数展开、方程归属判定、多分支解拒绝。
+- `kernel/ode/solve.py`：刚性判定先于求解（Jacobian 特征值 + |λ|·Δt），
+  自动选 RK45 / Radau；不收敛与发散都是结构化错误，不返回半截数据。
+- `POST /api/v2/kernel/ode`：返回按分量索引的时间序列。
+- **B-01 / B-03 的解级回归已立**（`tests/golden/test_ode_golden.py`）：
+  - 增长解必须单调上升且 y(1)≈e（旧版解成 0.37）；
+  - 简谐振动一个周期后振幅必须回到 1.0（旧版注入 ζ=0.1 会掉到 0.53）。
+
 P1 剩余：窗口化编辑（变更集 + 乐观并发）、8 种清洗操作、虚拟化滚动表格。
-P3 起：ODE/PDE 数值求解，届时把 B-01/B-03 的**解级**回归补上。
+P3 剩余：PDE（显式差分 + CFL 校验）、事件检测。
 
 ### 数据层 API 速查
 
@@ -141,4 +152,5 @@ POST   /api/v2/jobs/{id}/cancel         请求取消
 
 POST   /api/v2/kernel/inspect           解析方程并返回类型判定（P2）
 POST   /api/v2/kernel/curve             y = f(x) 区间求值 + 定义域诊断（P2）
+POST   /api/v2/kernel/ode               ODE 初值问题求解（P3）
 ```

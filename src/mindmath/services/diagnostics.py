@@ -117,8 +117,34 @@ class DiagnosticsService:
 
         checks.append(self._duckdb_check())
         checks.append(self._kernel_check())
+        checks.append(self._ode_check())
         checks.extend(self._golden_metric_checks())
         return SelfTestReport(checks=tuple(checks))
+
+    @staticmethod
+    def _ode_check() -> SelfTestCheck:
+        """真跑一次初值问题：验证 scipy 的求解器在打包后可用。
+
+        只 import scipy 不够——``solve_ivp`` 会按方法名动态加载子模块，
+        这正是 PyInstaller 静态分析容易漏收的地方。
+        """
+        try:
+            import math
+
+            from mindmath.kernel.ode.solve import OdeRequest, solve_ode
+
+            solution = solve_ode(
+                OdeRequest("dy/dt = k * y", (0.0, 1.0), (1.0,), {"k": 1.0}, points=21)
+            )
+            end_value = solution.series("y")[-1]
+            ok = abs(end_value - math.e) < 1e-4
+            return SelfTestCheck(
+                "ODE 求解器",
+                ok,
+                f"{solution.method_used} y(1)={end_value:.6f} (e={math.e:.6f})",
+            )
+        except Exception as exc:
+            return SelfTestCheck("ODE 求解器", False, f"不可用: {exc}")
 
     @staticmethod
     def _kernel_check() -> SelfTestCheck:

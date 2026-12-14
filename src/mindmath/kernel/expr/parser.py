@@ -178,6 +178,20 @@ def normalize_math(text: str, *, independent_hint: str | None = None) -> Normali
     for source, target in _TEXT_SUBSTITUTIONS:
         working = working.replace(source, target)
 
+    # 含引号时先按「方程 / 表达式片段」逐段试解析：字符串字面量、属性访问这类
+    # 写法在这里就能得到准确报错，而不是被下游的撇号规则误判成
+    # 「导数记号缺自变量」。合法的撇号写法（y''）本来就解析不了，会落到归一化流程。
+    if "'" in working or '"' in working:
+        for segment in re.split(r"[;=]", working):
+            if not segment.strip() or ("'" not in segment and '"' not in segment):
+                continue
+            try:
+                early_tree: ast.AST | None = ast.parse(segment.strip(), mode="eval")
+            except SyntaxError:
+                early_tree = None
+            if early_tree is not None:
+                _validate_ast(early_tree)
+
     derivatives: list[_Derivative] = []
     assumed: str | None = None
 

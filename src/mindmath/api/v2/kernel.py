@@ -11,6 +11,7 @@ from fastapi import APIRouter
 from mindmath.kernel.algebra.curve import evaluate_curve
 from mindmath.kernel.expr.ir import build_ir
 from mindmath.kernel.expr.parser import parse_equation
+from mindmath.kernel.ode.solve import OdeRequest, solve_ode
 from mindmath.schemas.kernel import (
     CurveRequest,
     CurveResponse,
@@ -18,8 +19,44 @@ from mindmath.schemas.kernel import (
     InspectRequest,
     InspectResponse,
 )
+from mindmath.schemas.ode import OdeSolveRequest, OdeSolveResponse
 
 router = APIRouter(tags=["kernel"])
+
+
+@router.post("/kernel/ode", response_model=OdeSolveResponse)
+def solve_initial_value_problem(payload: OdeSolveRequest) -> OdeSolveResponse:
+    """求解 ODE 初值问题（P3）。
+
+    对刚性问题的判定在求解之前完成：刚性比过大时自动切到隐式方法，
+    并在 ``warnings`` 里说明——而不是让用户在显式方法上等到超时。
+    """
+    solution = solve_ode(
+        OdeRequest(
+            expression=payload.expression,
+            t_span=payload.t_span,
+            y0=payload.y0,
+            params=payload.params,
+            points=payload.points,
+            method=payload.method,
+            rtol=payload.rtol,
+            atol=payload.atol,
+            dependent=payload.dependent,
+            independent=payload.independent,
+        )
+    )
+    return OdeSolveResponse(
+        independent=solution.independent,
+        t=solution.t,
+        series=dict(zip(solution.labels, solution.y_components, strict=True)),
+        labels=solution.labels,
+        order=solution.order,
+        method=solution.method_used,
+        stiff=solution.stiff,
+        stiffness_ratio=solution.stiffness_ratio,
+        warnings=solution.warnings,
+        diagnostics=solution.diagnostics,
+    )
 
 
 @router.post("/kernel/inspect", response_model=InspectResponse)

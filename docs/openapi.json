@@ -769,6 +769,190 @@
         "title": "JobStatus",
         "type": "object"
       },
+      "OdeSolveRequest": {
+        "description": "一次初值问题。``params`` 的键同时也是参数声明。",
+        "properties": {
+          "atol": {
+            "default": 1e-09,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Atol",
+            "type": "number"
+          },
+          "dependent": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "expression": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "independent": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "method": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "RK45",
+              "RK23",
+              "DOP853",
+              "Radau",
+              "BDF",
+              "LSODA"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "points": {
+            "default": 400,
+            "maximum": 20000.0,
+            "minimum": 2.0,
+            "title": "Points",
+            "type": "integer"
+          },
+          "rtol": {
+            "default": 1e-06,
+            "exclusiveMinimum": 0.0,
+            "maximum": 0.1,
+            "title": "Rtol",
+            "type": "number"
+          },
+          "t_span": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "T Span",
+            "type": "array"
+          },
+          "y0": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Y0",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expression",
+          "t_span",
+          "y0"
+        ],
+        "title": "OdeSolveRequest",
+        "type": "object"
+      },
+      "OdeSolveResponse": {
+        "properties": {
+          "diagnostics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "title": "Diagnostics",
+            "type": "object"
+          },
+          "independent": {
+            "title": "Independent",
+            "type": "string"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "series": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Series",
+            "type": "object"
+          },
+          "stiff": {
+            "title": "Stiff",
+            "type": "boolean"
+          },
+          "stiffness_ratio": {
+            "title": "Stiffness Ratio",
+            "type": "number"
+          },
+          "t": {
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "independent",
+          "t",
+          "series",
+          "labels",
+          "order",
+          "method",
+          "stiff",
+          "stiffness_ratio"
+        ],
+        "title": "OdeSolveResponse",
+        "type": "object"
+      },
       "RowsPage": {
         "additionalProperties": false,
         "description": "行分页响应。使用键集翻页（``after_rid``）而非 OFFSET（§7.2）。",
@@ -1438,6 +1622,48 @@
           }
         },
         "summary": "Inspect Equation",
+        "tags": [
+          "kernel"
+        ]
+      }
+    },
+    "/api/v2/kernel/ode": {
+      "post": {
+        "description": "求解 ODE 初值问题（P3）。\n\n对刚性问题的判定在求解之前完成：刚性比过大时自动切到隐式方法，\n并在 ``warnings`` 里说明——而不是让用户在显式方法上等到超时。",
+        "operationId": "solve_initial_value_problem_api_v2_kernel_ode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OdeSolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OdeSolveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Solve Initial Value Problem",
         "tags": [
           "kernel"
         ]
