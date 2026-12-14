@@ -1,0 +1,211 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mindmath"
+version = "2.0.0.dev0"
+description = "MindMath Studio — 科研级桌面科学计算平台（数据清洗 / 方程建模 / 数值求解 / 可视化）"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "MindMath Studio Engineering" }]
+keywords = ["scientific-computing", "ode", "pde", "curve-fitting", "machine-learning", "desktop"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+# ── 运行期依赖（P0 期只装骨架所需的包；科学计算栈在 P1/P2 引入）────────
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "pywebview>=5.3; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+# 科学计算与数据层（P1 起启用）
+sci = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "sympy>=1.12",
+  "scikit-learn>=1.5",
+  "pyarrow>=16",
+  "duckdb>=1.0",
+  "pint>=0.24",
+]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "pytest-timeout>=2.3",
+  "httpx>=0.27",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "import-linter>=2.0",
+  "vulture>=2.11",
+  "pyinstaller>=6.6",
+  "types-setuptools",
+]
+
+[project.scripts]
+mindmath = "mindmath.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/Sauomore/MindMath_Studio"
+Source = "https://github.com/Sauomore/MindMath_Studio"
+
+# ══════════════════════════════════════════════════════════════════════
+#  setuptools
+# ══════════════════════════════════════════════════════════════════════
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["mindmath*"]
+
+[tool.setuptools.package-data]
+mindmath = ["assets/**/*", "kernel/expr/*.json", "web_dist/**/*"]
+
+# ══════════════════════════════════════════════════════════════════════
+#  ruff —— 格式与 lint（§11.5）
+# ══════════════════════════════════════════════════════════════════════
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+exclude = ["Temp", "web", "build", "dist", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "ARG", "PTH", "RUF", "S"]
+ignore = [
+  "E501",    # 行长由 formatter 处理
+  "S101",    # assert 允许出现在测试
+  "B008",    # FastAPI 的 Depends 默认值是惯用法
+  "RUF001",  # 中文全角标点是有意的
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ARG001", "ARG002"]
+"src/mindmath/__main__.py" = ["S603", "S607"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mindmath"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# ══════════════════════════════════════════════════════════════════════
+#  mypy —— 分层 strict（§11.4）
+# ══════════════════════════════════════════════════════════════════════
+[tool.mypy]
+python_version = "3.11"
+files = ["src/mindmath"]
+mypy_path = "src"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+pretty = true
+# 第三方桩缺失：少数库无 stub，集中放行（清单见 docs/typing.md）
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# 内核与契约层：strict。自研纯逻辑，类型价值最高，不允许退化。
+module = ["mindmath.kernel.*", "mindmath.schemas.*", "mindmath.services.*"]
+strict = true
+disallow_any_generics = true
+warn_return_any = true
+
+[[tool.mypy.overrides]]
+# IO 层与外壳：基础模式。第三方边界噪声大，靠适配器隔离。
+module = ["mindmath.api.*", "mindmath.data.*", "mindmath.storage.*", "mindmath.desktop.*"]
+disallow_untyped_defs = false
+check_untyped_defs = true
+
+# ══════════════════════════════════════════════════════════════════════
+#  pytest
+# ══════════════════════════════════════════════════════════════════════
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+  "golden: 数值黄金回归（依赖可信基线，失败即阻断）",
+  "integration: 需要真实文件系统或数据库",
+  "e2e: 需要启动完整服务",
+  "slow: 耗时较长",
+]
+filterwarnings = [
+  "error::DeprecationWarning:mindmath.*",
+]
+
+# ══════════════════════════════════════════════════════════════════════
+#  coverage —— 分层阈值（§11.3），P0 期只上报不阻塞
+# ══════════════════════════════════════════════════════════════════════
+[tool.coverage.run]
+source = ["src/mindmath"]
+branch = true
+omit = ["*/__main__.py", "*/migrations/*"]
+
+[tool.coverage.report]
+# P0–P1 只上报；P2 起由 scripts/check_coverage.py 施加分层门禁
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]
+
+# ══════════════════════════════════════════════════════════════════════
+#  import-linter —— 分层依赖强制（§4.3）
+# ══════════════════════════════════════════════════════════════════════
+[tool.importlinter]
+root_packages = ["mindmath"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "内核必须无 IO、无上层依赖"
+type = "forbidden"
+source_modules = ["mindmath.kernel"]
+forbidden_modules = [
+  "mindmath.api",
+  "mindmath.services",
+  "mindmath.data",
+  "mindmath.storage",
+  "mindmath.desktop",
+  "mindmath.worker",
+  "duckdb",
+  "sqlalchemy",
+  "webview",
+]
+
+[[tool.importlinter.contracts]]
+name = "内核不得依赖 Raven/HTTP 层"
+type = "forbidden"
+source_modules = ["mindmath.kernel"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "分层只能向下依赖"
+type = "layers"
+layers = [
+  "mindmath.desktop | mindmath.api",
+  "mindmath.services",
+  "mindmath.data | mindmath.storage",
+]

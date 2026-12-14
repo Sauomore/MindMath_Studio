@@ -1,0 +1,102 @@
+# ─────────────────────────────────────────────────────────────
+# MindMath Studio · .gitignore
+# v2.0 重构期间由工程方案统一引入；Temp/ 用于存放方案文档等临时产物
+# ─────────────────────────────────────────────────────────────
+
+# ── 临时产物（本方案 plan.pdf 及其构建中间件）─────────────────
+Temp/
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*$py.class
+*.so
+.Python
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+MANIFEST
+.venv/
+venv/
+ENV/
+env/
+.python-version
+.pixi/
+.mypy_cache/
+.dmypy.json
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# ── 遗留目录（v2.0 将删除；若本地残留不纳入版本控制）─────────
+# 如需保留历史版本，可用 git add -f 强制纳入
+mindmath_web/
+mindmath_web v1.1/
+
+# ── 前端（React + Vite）──────────────────────────────────────
+web/node_modules/
+web/dist/
+# Vite 的实际输出目录（同时是 PyInstaller 的打包源）。属生成物，不入库：
+# 首次克隆后需执行 `cd web && npm install && npm run build`。
+src/mindmath/web_dist/
+web/.vite/
+web/.turbo/
+*.tsbuildinfo
+.pnpm-store/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# ── 打包产物（PyInstaller / NSIS）────────────────────────────
+packaging/build/
+packaging/dist/
+*.spec.bak
+*.msi
+*.msix
+*.nsi.bak
+*.exe
+*.dll
+*.pdb
+!packaging/*.spec
+!packaging/*.nsi
+
+# ── 运行时数据（DuckDB / SQLite / 日志）──────────────────────
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.log
+*.log.*
+
+# ── 本项目导出的分析产物 ─────────────────────────────────────
+exports/
+reports/*.pdf
+!reports/.gitkeep
+
+# ── 编辑器与操作系统 ─────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

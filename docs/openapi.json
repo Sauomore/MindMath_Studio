@@ -1,0 +1,134 @@
+{
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "additionalProperties": false,
+        "description": "``GET /api/v2/health`` 的响应。\n\n它是启动握手与打包冒烟的唯一判据（§4.2 步骤 7、§10.3.2）。",
+        "properties": {
+          "data_root": {
+            "title": "Data Root",
+            "type": "string"
+          },
+          "db_schema": {
+            "description": "SQLite schema 版本；0 表示尚未迁移",
+            "title": "Db Schema",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "preset_equations": {
+            "description": "已加载的预设方程数量",
+            "title": "Preset Equations",
+            "type": "integer"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "uptime_s": {
+            "title": "Uptime S",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "web_dist": {
+            "description": "前端产物是否存在",
+            "title": "Web Dist",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "mode",
+          "data_root",
+          "db_schema",
+          "web_dist",
+          "preset_equations",
+          "uptime_s"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "VersionInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "python": {
+            "title": "Python",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "python"
+        ],
+        "title": "VersionInfo",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "科研级桌面科学计算平台 —— 本地 API",
+    "title": "MindMath Studio",
+    "version": "2.0.0.dev0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v2/health": {
+      "get": {
+        "operationId": "health_api_v2_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "健康检查",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v2/version": {
+      "get": {
+        "operationId": "version_api_v2_version_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "版本信息",
+        "tags": [
+          "system"
+        ]
+      }
+    }
+  }
+}

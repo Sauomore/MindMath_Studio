@@ -1,5 +1,17 @@
 # 🧊 MindMath Studio
 
+> ### ⚠️ v2.0 重构进行中（当前阶段：P0 基座已完成）
+>
+> 本仓库正在按技术方案 `MMS-ARCH-2026-002` 从单体 Flask 原型重构为**科研级桌面应用**
+> （FastAPI + React + DuckDB + pywebview）。新代码位于 `src/mindmath/` 与 `web/`，
+> 入口为 `python -m mindmath`。
+>
+> 根目录下的 `mindmath_web/` 与 `mindmath_web v1.1/` 是**即将被删除的旧实现**，
+> 保留至 P6 仅作为行为参照。下方「安装与运行」等章节描述的是旧版，重构完成后会整体重写。
+>
+> 开发方式与质量门禁见 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)；
+> 类型策略见 [`docs/typing.md`](docs/typing.md)。
+
 **一个集数据清洗、方程建模、数值求解与可视化于一体的全功能科学计算平台。**  
 支持代数方程、常微分方程（ODE）、偏微分方程（PDE）的交互式求解，并提供独立的线性回归工具。  
 采用 **磨砂玻璃质感** 的 Web 界面，兼顾美观与实用。
@@ -170,4 +182,3 @@ mindmath_web/
 
 - 感谢所有开源项目（Flask, Chart.js, SciPy, scikit-learn）的开发者。
 - 特别感谢“哈基米”精神支持。
-

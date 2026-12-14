@@ -1,0 +1,51 @@
+{
+  "app": {
+    "name": "MindMath Studio",
+    "tagline": "A research-grade desktop computing platform",
+    "phase": "P0 · Foundation"
+  },
+  "nav": {
+    "workbench": "Workbench",
+    "data": "Data",
+    "equations": "Equations",
+    "solve": "Solve",
+    "fit": "Fitting",
+    "ml": "ML",
+    "results": "Results",
+    "settings": "Settings",
+    "comingSoon": "Planned"
+  },
+  "status": {
+    "title": "Runtime status",
+    "subtitle": "Live snapshot from the local API",
+    "version": "Version",
+    "mode": "Mode",
+    "dataRoot": "Data directory",
+    "dbSchema": "DB schema",
+    "presets": "Preset equations",
+    "webDist": "Web bundle",
+    "uptime": "Uptime",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "error": "Failed to load",
+    "present": "present",
+    "missing": "missing",
+    "traceId": "Trace ID"
+  },
+  "common": {
+    "language": "Language",
+    "seconds": "s",
+    "items": ""
+  },
+  "roadmap": {
+    "title": "Roadmap",
+    "subtitle": "P0 foundation is done; the phases below follow §12 of the plan",
+    "data": "P1 · Data: DuckDB streaming import, virtualized grid, windowed editing",
+    "kernel": "P2 · Kernel: safe expression parsing, type classification, golden regression",
+    "solve": "P3 · Solve: stiffness detection, events, PDE boundaries and CFL checks",
+    "dist": "P5 · Ship: PyInstaller portable build and NSIS installer"
+  },
+  "footer": {
+    "builtWith": "Backend FastAPI · Frontend React + Vite · Shell pywebview"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "app": {
+    "name": "MindMath Studio",
+    "tagline": "科研级桌面科学计算平台",
+    "phase": "P0 基座期"
+  },
+  "nav": {
+    "workbench": "工作台",
+    "data": "数据",
+    "equations": "方程",
+    "solve": "求解",
+    "fit": "拟合",
+    "ml": "机器学习",
+    "results": "结果",
+    "settings": "设置",
+    "comingSoon": "待开发"
+  },
+  "status": {
+    "title": "运行状态",
+    "subtitle": "读取自本地 API 的实时快照",
+    "version": "版本",
+    "mode": "运行模式",
+    "dataRoot": "数据目录",
+    "dbSchema": "数据库 schema",
+    "presets": "预设方程",
+    "webDist": "前端产物",
+    "uptime": "已运行",
+    "refresh": "刷新",
+    "loading": "正在读取…",
+    "error": "读取失败",
+    "present": "已就绪",
+    "missing": "缺失",
+    "traceId": "追踪 ID"
+  },
+  "common": {
+    "language": "语言",
+    "seconds": "秒",
+    "items": "条"
+  },
+  "roadmap": {
+    "title": "后续分期",
+    "subtitle": "P0 基座已完成；以下分期按方案 §12 推进",
+    "data": "P1 · 数据层：DuckDB 流式导入、虚拟化表格、窗口化编辑",
+    "kernel": "P2 · 内核：安全表达式解析、方程分类判定、黄金回归",
+    "solve": "P3 · 求解：刚性判定、事件检测、PDE 边界条件与 CFL 校验",
+    "dist": "P5 · 分发：PyInstaller 绿色版与 NSIS 安装器"
+  },
+  "footer": {
+    "builtWith": "后端 FastAPI · 前端 React + Vite · 桌面外壳 pywebview"
+  }
+}

@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "22"
+
+jobs:
+  # ── 1. 静态检查 ────────────────────────────────────────────
+  lint:
+    name: Lint / i18n / 离线资源
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: ruff format --check
+        run: ruff format --check .
+      - name: ruff check
+        run: ruff check .
+      - name: i18n 完整性
+        run: python scripts/check_i18n.py
+      - name: 离线资源检查
+        run: python scripts/check_offline.py
+      - name: OpenAPI 契约快照
+        run: python scripts/gen_openapi.py --check
+
+  # ── 2. 类型与架构约束 ──────────────────────────────────────
+  type:
+    name: mypy / 分层契约
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: mypy（分层 strict）
+        run: mypy
+      - name: import-linter（§4.3 依赖规则）
+        run: lint-imports
+      - name: 死代码扫描（P0 仅告警）
+        continue-on-error: true
+        run: vulture src/mindmath --min-confidence 80
+
+  # ── 3. 测试 ────────────────────────────────────────────────
+  test:
+    name: pytest
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: 单元 + 集成测试
+        run: pytest --cov=mindmath --cov-report=xml --cov-report=term-missing
+      - name: 自检模式
+        run: python -m mindmath --selftest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage.xml
+          if-no-files-found: ignore
+
+  # ── 4. 前端 ────────────────────────────────────────────────
+  web:
+    name: 前端构建
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-fund --no-audit
+        working-directory: web
+      - run: npm run typecheck
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: 体积预算（< 1.5 MB）
+        shell: pwsh
+        run: |
+          $size = (Get-ChildItem src/mindmath/web_dist -Recurse -File |
+                   Measure-Object Length -Sum).Sum
+          Write-Host ("前端产物 {0:N2} MB" -f ($size / 1MB))
+          if ($size -gt 1.5MB) { throw "前端产物超过 1.5 MB 预算" }
+
+  # ── 5. 打包（仅标签与手动触发）─────────────────────────────
+  package:
+    name: 打包与自检
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: [lint, type, test, web]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -e ".[dev]"
+      - run: npm ci --no-fund --no-audit
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: PyInstaller
+        run: python -m PyInstaller packaging/mindmath.spec --noconfirm --distpath dist --workpath build
+      - name: 打包产物自检（§10.3.2）
+        shell: pwsh
+        run: |
+          & "dist/MindMathStudio/MindMathStudio.exe" --selftest --strict
+          if ($LASTEXITCODE -ne 0) { throw "自检失败（exit $LASTEXITCODE）" }
+      - name: 记录体积
+        shell: pwsh
+        run: |
+          $size = (Get-ChildItem dist/MindMathStudio -Recurse -File |
+                   Measure-Object Length -Sum).Sum
+          Write-Host ("one-folder 产物 {0:N1} MB" -f ($size / 1MB))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MindMathStudio-${{ github.ref_name }}
+          path: dist/MindMathStudio
+          retention-days: 14
