@@ -42,6 +42,13 @@ class PresetEquation:
     description_en: str
     expected_kind: str
     has_golden: bool
+    # 派生量：在表达式里被引用、但由其它符号组合出来的中间量。
+    # 典型例子是布莱克-舒尔斯的 d1/d2。以有序元组表示，保持不可变。
+    derived: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def derived_dict(self) -> dict[str, str]:
+        return dict(self.derived)
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +85,20 @@ def _require_list(raw: dict[str, Any], key: str, entry_id: str) -> tuple[str, ..
             detail={"id": entry_id, "field": key, "got": type(value).__name__},
         )
     return tuple(value)
+
+
+def _require_derived(raw: dict[str, Any], entry_id: str) -> tuple[tuple[str, str], ...]:
+    value = raw.get("derived")
+    if value is None:
+        return ()
+    if not isinstance(value, dict) or not all(
+        isinstance(key, str) and isinstance(item, str) for key, item in value.items()
+    ):
+        raise UnsupportedEquationError(
+            "预设方程字段格式错误：derived 应为「名字 → 表达式」的对象",
+            detail={"id": entry_id, "field": "derived"},
+        )
+    return tuple((key, item) for key, item in value.items())
 
 
 def _parse_entry(raw: dict[str, Any]) -> PresetEquation:
@@ -122,6 +143,7 @@ def _parse_entry(raw: dict[str, Any]) -> PresetEquation:
         description_en=str(raw.get("description_en", "")),
         expected_kind=str(raw.get("expected_kind", category)),
         has_golden=bool(raw.get("has_golden", False)),
+        derived=_require_derived(raw, entry_id),
     )
 
 

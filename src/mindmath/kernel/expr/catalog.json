@@ -450,7 +450,11 @@
       "description_zh": "欧式看涨期权定价。N(·) 为标准正态累积分布函数，d1、d2 由 S、K、r、T、sigma 推导（方案 §6.3）。",
       "description_en": "European call option pricing. N(·) is the standard normal CDF; d1 and d2 derive from S, K, r, T, sigma.",
       "expected_kind": "algebraic",
-      "has_golden": false
+      "has_golden": false,
+      "derived": {
+        "d1": "(log(S / K) + (r + 0.5 * sigma**2) * T) / (sigma * sqrt(T))",
+        "d2": "d1 - sigma * sqrt(T)"
+      }
     },
     {
       "id": "lorenz",

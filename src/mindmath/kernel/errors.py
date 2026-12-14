@@ -10,10 +10,15 @@ from typing import Any
 from mindmath.errors import MindMathError, ValidationFailedError
 
 __all__ = [
+    "AmbiguousNotationError",
     "DomainError",
+    "ExprTooLargeError",
+    "IllegalConstructError",
+    "IllegalFunctionError",
     "KernelError",
     "NotConvergedError",
     "UndefinedStatisticError",
+    "UnknownSymbolError",
     "UnsupportedEquationError",
 ]
 
@@ -51,3 +56,41 @@ class UnsupportedEquationError(ValidationFailedError):
 
     def __init__(self, message: str, **kwargs: Any) -> None:
         super().__init__(message, **kwargs)
+
+
+# ── 表达式解析相关（§6.2）─────────────────────────────────────
+class ExprTooLargeError(ValidationFailedError):
+    """表达式规模超过上限，拒绝解析。
+
+    这是防拒绝服务的第一道闸：没有上限时，一个嵌套极深的表达式就能让解析器
+    长时间占满 CPU。
+    """
+
+    code = "EXPR_TOO_LARGE"
+
+
+class IllegalConstructError(ValidationFailedError):
+    """表达式中出现不允许的语法结构（属性访问、下标、推导式等）。
+
+    这是替代 ``eval`` 的核心机制：不靠黑名单，靠白名单。
+    """
+
+    code = "ILLEGAL_CONSTRUCT"
+
+
+class IllegalFunctionError(ValidationFailedError):
+    code = "ILLEGAL_FUNCTION"
+
+
+class UnknownSymbolError(ValidationFailedError):
+    code = "UNKNOWN_SYMBOL"
+
+
+class AmbiguousNotationError(ValidationFailedError):
+    """写法有歧义，无法在不猜测的前提下确定含义。
+
+    典型场景：只写了 ``y''`` 但没有指明自变量是 ``t`` 还是 ``x``。
+    方案 §6.3 的要求是「报错并给出可接受的写法」，不是静默取默认值。
+    """
+
+    code = "AMBIGUOUS_NOTATION"

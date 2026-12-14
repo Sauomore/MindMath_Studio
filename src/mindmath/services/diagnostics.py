@@ -116,8 +116,29 @@ class DiagnosticsService:
         )
 
         checks.append(self._duckdb_check())
+        checks.append(self._kernel_check())
         checks.extend(self._golden_metric_checks())
         return SelfTestReport(checks=tuple(checks))
+
+    @staticmethod
+    def _kernel_check() -> SelfTestCheck:
+        """安全解析器往返：确认 SymPy 及其依赖在打包后仍可用。
+
+        sympy/scipy 带大量动态导入，是 PyInstaller 最容易漏收的一类依赖，
+        因此这里不只 import，而是真跑一遍分类。
+        """
+        try:
+            from mindmath.kernel.expr.ir import build_ir
+            from mindmath.kernel.expr.parser import parse_equation
+
+            parsed = parse_equation(
+                "dy/dt = -k * y", dependent=("y",), independent=("t",), parameters=("k",)
+            )
+            ir = build_ir(parsed, raw="dy/dt = -k * y")
+            ok = ir.kind == "ode" and ir.order == 1
+            return SelfTestCheck("表达式内核", ok, f"sympy 分类 -> {ir.kind}/阶 {ir.order}")
+        except Exception as exc:
+            return SelfTestCheck("表达式内核", False, f"不可用: {exc}")
 
     @staticmethod
     def _duckdb_check() -> SelfTestCheck:

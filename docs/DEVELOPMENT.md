@@ -108,7 +108,21 @@ PyInstaller 与 NSIS 配置。
 - 键集分页（`after_rid`）而非 `OFFSET`；`SUMMARIZE` 下推统计
 - 前端数据集页：上传 → 进度条 → 列表 → 预览 → 统计 → 删除
 
+**P2（内核基座）已完成**：
+
+- 安全表达式解析器 `kernel/expr/parser.py`：归一化 → `ast.parse` → **白名单**
+  校验 → 纯构造 SymPy。**全项目不存在 `eval` / `exec` / `compile`**，
+  攻击面在结构上被消除（S-01）。
+- `EquationIR` 与类型判定 `kernel/expr/ir.py`：只依据导数结构判断
+  algebraic / ode / ode_system / pde，并给出阶数、线性性、自治性。
+  31 条预设方程全部分类正确（黄金回归）。
+- 代数求值 `kernel/algebra/curve.py` + 定义域诊断：无定义的点以 `nan`
+  返回并附原因（`log_domain` / `sqrt_domain` / `div_zero`），不再是一片 NaN。
+- 端点 `POST /api/v2/kernel/inspect`、`POST /api/v2/kernel/curve`。
+- 内核测试覆盖率 **93%**（目标 ≥90%）。
+
 P1 剩余：窗口化编辑（变更集 + 乐观并发）、8 种清洗操作、虚拟化滚动表格。
+P3 起：ODE/PDE 数值求解，届时把 B-01/B-03 的**解级**回归补上。
 
 ### 数据层 API 速查
 
@@ -124,4 +138,7 @@ DELETE /api/v2/datasets/{id}            删除（同时删掉 DuckDB 文件）
 GET    /api/v2/jobs/{id}                作业状态
 GET    /api/v2/jobs/{id}/events         SSE 进度流（令牌走查询参数）
 POST   /api/v2/jobs/{id}/cancel         请求取消
+
+POST   /api/v2/kernel/inspect           解析方程并返回类型判定（P2）
+POST   /api/v2/kernel/curve             y = f(x) 区间求值 + 定义域诊断（P2）
 ```

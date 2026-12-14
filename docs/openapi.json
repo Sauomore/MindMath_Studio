@@ -179,6 +179,130 @@
         "title": "ColumnStatistics",
         "type": "object"
       },
+      "CurveRequest": {
+        "description": "把 ``y = f(x)`` 在区间上算成数据点。",
+        "properties": {
+          "dependent": {
+            "default": [
+              "y"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "derived": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived"
+          },
+          "expression": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "independent": {
+            "default": [
+              "x"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "steps": {
+            "default": 200,
+            "maximum": 20000.0,
+            "minimum": 2.0,
+            "title": "Steps",
+            "type": "integer"
+          },
+          "x_max": {
+            "default": 5.0,
+            "title": "X Max",
+            "type": "number"
+          },
+          "x_min": {
+            "default": -5.0,
+            "title": "X Min",
+            "type": "number"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "title": "CurveRequest",
+        "type": "object"
+      },
+      "CurveResponse": {
+        "properties": {
+          "domain_issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DomainPoint"
+            },
+            "title": "Domain Issues",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "latex": {
+            "title": "Latex",
+            "type": "string"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "latex",
+          "kind"
+        ],
+        "title": "CurveResponse",
+        "type": "object"
+      },
       "DatasetStats": {
         "additionalProperties": false,
         "properties": {
@@ -288,6 +412,35 @@
         "title": "DatasetSummary",
         "type": "object"
       },
+      "DomainPoint": {
+        "description": "一个无定义的点，附带原因——绝不只是 ``nan``。",
+        "properties": {
+          "expression": {
+            "title": "Expression",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "log_domain",
+              "sqrt_domain",
+              "div_zero"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "reason",
+          "expression"
+        ],
+        "title": "DomainPoint",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -373,6 +526,136 @@
           "job_id"
         ],
         "title": "ImportAccepted",
+        "type": "object"
+      },
+      "InspectRequest": {
+        "description": "解析并分类一个方程（或方程组）。",
+        "properties": {
+          "dependent": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "derived": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived"
+          },
+          "expression": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "independent": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "parameters": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Parameters",
+            "type": "array"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "title": "InspectRequest",
+        "type": "object"
+      },
+      "InspectResponse": {
+        "properties": {
+          "autonomous": {
+            "title": "Autonomous",
+            "type": "boolean"
+          },
+          "dependent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dependent",
+            "type": "array"
+          },
+          "independent": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Independent",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "algebraic",
+              "ode",
+              "ode_system",
+              "pde"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "latex": {
+            "title": "Latex",
+            "type": "string"
+          },
+          "linear": {
+            "title": "Linear",
+            "type": "boolean"
+          },
+          "nodes": {
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "order": {
+            "title": "Order",
+            "type": "integer"
+          },
+          "parameters": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "dependent",
+          "independent",
+          "parameters",
+          "order",
+          "linear",
+          "autonomous",
+          "latex",
+          "nodes"
+        ],
+        "title": "InspectResponse",
         "type": "object"
       },
       "JobError": {
@@ -1073,6 +1356,90 @@
         "summary": "作业进度事件流（SSE）",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/v2/kernel/curve": {
+      "post": {
+        "description": "把 ``y = f(x)`` 在 ``[x_min, x_max]`` 上求值。\n\n无定义的点以 ``nan`` 返回，同时在 ``domain_issues`` 里给出**原因**，\n而不是让用户面对一片 NaN（§6.4）。",
+        "operationId": "evaluate_expression_api_v2_kernel_curve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CurveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurveResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate Expression",
+        "tags": [
+          "kernel"
+        ]
+      }
+    },
+    "/api/v2/kernel/inspect": {
+      "post": {
+        "description": "解析方程并返回结构化类型判定。\n\n判定只看导数结构，与方程名字、描述文字无关——这正是 v1.1 靠\n``\"d2y\" in eq_str`` 分发导致 B-01～B-05 的根因。",
+        "operationId": "inspect_equation_api_v2_kernel_inspect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Inspect Equation",
+        "tags": [
+          "kernel"
         ]
       }
     },

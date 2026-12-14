@@ -35,7 +35,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# 科学计算栈（P2 起启用）。
+# 科学计算栈。P2 只装 numpy / scipy / sympy（内核所需）；
+# pandas、scikit-learn、pint 分别由 P4 的 ML 与 P3 的量纲按需启用。
 # 注意：pyarrow 暂不引入——P1 的 DuckDB 往返用原生 fetch 即可，
 # 省下约 120 MB 打包体积（方案 §10.3.1 指出的最大体积杠杆）。
 # 若后续确实需要 Arrow 零拷贝，再按需引入。
