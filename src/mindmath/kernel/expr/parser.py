@@ -617,7 +617,10 @@ def parse_equation(
         if "=" in part:
             left_text, right_text = part.split("=", 1)
         else:
-            left_text, right_text = "0", part
+            # 裸表达式按「expr = 0」理解，而不是「0 = expr」。
+            # 两者在残差上差一个负号：事件检测靠符号判断穿越方向，
+            # 若残差整体变号，「由正到负」会被读成「由负到正」。
+            left_text, right_text = part, "0"
 
         left, normalized_left, symbols_left = parse_expression(
             left_text,

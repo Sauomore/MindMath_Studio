@@ -13,15 +13,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
+import sympy as sp
 from scipy.integrate import solve_ivp
+from sympy.core.function import AppliedUndef
 
-from mindmath.kernel.errors import DomainError, NotConvergedError
+from mindmath.kernel.errors import DomainError, NotConvergedError, UnsupportedEquationError
 from mindmath.kernel.expr.ir import build_ir
 from mindmath.kernel.expr.parser import parse_equation
 from mindmath.kernel.ode.system import FirstOrderSystem, build_first_order_system
@@ -30,6 +32,7 @@ __all__ = [
     "MAX_POINTS",
     "MIN_POINTS",
     "STIFF_RATIO_THRESHOLD",
+    "EventHit",
     "OdeRequest",
     "OdeSolution",
     "detect_stiffness",
@@ -51,6 +54,15 @@ _EXPLICIT_METHODS = frozenset({"RK45", "RK23", "DOP853"})
 
 
 @dataclass(frozen=True, slots=True)
+class EventHit:
+    """一次事件穿越。"""
+
+    label: str
+    time: float
+    state: tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class OdeRequest:
     """一次初值问题的完整描述。"""
 
@@ -64,6 +76,8 @@ class OdeRequest:
     atol: float = 1.0e-9
     dependent: tuple[str, ...] = ()
     independent: tuple[str, ...] = ()
+    #: 事件：`[{"expression": "y - 0.5", "direction": -1}]`。
+    events: tuple[Mapping[str, object], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,8 +93,9 @@ class OdeSolution:
     stiff: bool
     stiffness_ratio: float
     order: int
-    warnings: tuple[str, ...]
-    diagnostics: dict[str, float | int | str]
+    events: tuple[EventHit, ...] = ()
+    warnings: tuple[str, ...] = ()
+    diagnostics: dict[str, float | int | str] = field(default_factory=dict)
 
     @property
     def t_end(self) -> float:
@@ -132,6 +147,113 @@ def detect_stiffness(
     if span is not None and float(real.max()) * abs(span) > STIFF_TIMESCALE_THRESHOLD:
         stiff = True
     return stiff, ratio
+
+
+class _EventCallable:
+    """包一层，把方向与「不终止」告诉 scipy。
+
+    scipy 通过回调对象上的 `direction` / `terminal` 属性读取这两项；
+    直接在闭包上挂属性会让类型检查无法通过，也不好读。
+    """
+
+    def __init__(self, function: Callable[..., float], direction: int) -> None:
+        self.function = function
+        self.direction = direction
+        self.terminal = False
+
+    def __call__(self, t: float, state: npt.NDArray[np.float64]) -> float:
+        return self.function(t, state)
+
+
+def _event_components(system: FirstOrderSystem) -> dict[tuple[str, int], int]:
+    """(因变量名, 阶数) → 状态分量下标。"""
+    return {component: index for index, component in enumerate(system.components)}
+
+
+def _compile_event(
+    spec: Mapping[str, object],
+    system: FirstOrderSystem,
+    index: int,
+    numeric_params: Mapping[str, float],
+) -> tuple[Callable[..., float], int, str]:
+    """把一条事件表达式编译成 scipy 需要的 `f(t, state) -> float`。
+
+    事件表达式使用与方程相同的书写法：`y - 0.5`、`dy/dt - 0.1`。
+    """
+    text = str(spec.get("expression", "")).strip()
+    if not text:
+        raise UnsupportedEquationError("事件表达式为空", field="events", detail={"index": index})
+
+    raw_direction = spec.get("direction", 0)
+    try:
+        direction = (
+            int(str(raw_direction))
+            if not isinstance(raw_direction, (int, float))
+            else int(raw_direction)
+        )
+    except (TypeError, ValueError) as exc:
+        raise UnsupportedEquationError(
+            "事件方向必须是 -1、0 或 1", field="events", detail={"index": index}
+        ) from exc
+    if direction not in {-1, 0, 1}:
+        raise UnsupportedEquationError(
+            "事件方向必须是 -1、0 或 1",
+            field="events",
+            detail={"index": index, "direction": direction},
+        )
+
+    names = tuple(sorted({name for name, _ in system.components}))
+    parsed = parse_equation(
+        text,
+        dependent=names,
+        independent=(system.independent,),
+        parameters=system.parameters,
+    )
+    residual = parsed.residual
+    mapping = _event_components(system)
+    substitutions: dict[sp.Expr, sp.Expr] = {}
+
+    for derivative in residual.atoms(sp.Derivative):
+        name = derivative.expr.func.name if isinstance(derivative.expr, AppliedUndef) else None
+        if name is None:
+            continue
+        order = 0
+        for variable in derivative.variables:
+            order += int(variable[1]) if isinstance(variable, tuple) else 1
+        position = mapping.get((name, order))
+        if position is None:
+            raise UnsupportedEquationError(
+                f"事件表达式引用了 {name} 的 {order} 阶导数，但方程组里没有这个分量",
+                field="events",
+                detail={"index": index, "available": sorted(mapping)},
+            )
+        substitutions[derivative] = sp.Symbol(f"__e{position}")
+
+    for application in list(residual.atoms(AppliedUndef)):
+        position = mapping.get((application.func.name, 0))
+        if position is not None:
+            substitutions[application] = sp.Symbol(f"__e{position}")
+
+    # 没有导数时，y 会被解析成普通符号；同样映射到 0 阶分量
+    for position, (name, level) in enumerate(system.components):
+        if level == 0:
+            substitutions.setdefault(sp.Symbol(name), sp.Symbol(f"__e{position}"))
+
+    residual = residual.subs(substitutions)
+    residual = residual.subs({sp.Symbol(k): float(v) for k, v in numeric_params.items()})
+    residual = sp.simplify(residual)
+
+    state_symbols = tuple(sp.Symbol(f"__e{i}") for i in range(system.dimension))
+    compiled = sp.lambdify(
+        (sp.Symbol(system.independent), *state_symbols),
+        residual,
+        modules=["numpy", "scipy"],
+    )
+
+    def event(_t: float, state: npt.NDArray[np.float64]) -> float:
+        return float(np.real(compiled(_t, *state)))
+
+    return event, direction, text
 
 
 def solve_ode(request: OdeRequest) -> OdeSolution:
@@ -193,6 +315,21 @@ def solve_ode(request: OdeRequest) -> OdeSolution:
     stiff, ratio = detect_stiffness(system, t0, y0, span=t1 - t0)
     method_used = ("Radau" if stiff else "RK45") if request.method == "auto" else request.method
 
+    numeric_params = {name: float(request.params[name]) for name in system.parameters}
+    event_functions: list[Callable[..., float]] = []
+    event_directions: list[int] = []
+    event_labels: list[str] = []
+    for index, spec in enumerate(request.events):
+        function, direction, label = _compile_event(spec, system, index, numeric_params)
+        event_functions.append(function)
+        event_directions.append(direction)
+        event_labels.append(label)
+
+    events_argument = [
+        _EventCallable(function, direction)
+        for function, direction in zip(event_functions, event_directions, strict=True)
+    ] or None
+
     grid = np.linspace(t0, t1, request.points, dtype=float)
     solution = solve_ivp(
         system.function,
@@ -203,6 +340,7 @@ def solve_ode(request: OdeRequest) -> OdeSolution:
         rtol=request.rtol,
         atol=request.atol,
         dense_output=False,
+        events=events_argument,
     )
 
     if not solution.success:
@@ -229,6 +367,21 @@ def solve_ode(request: OdeRequest) -> OdeSolution:
             detail={"method": method_used, "stiff": stiff},
         )
 
+    detected: list[EventHit] = []
+    if event_functions and hasattr(solution, "t_events") and solution.t_events is not None:
+        for label, times, states in zip(
+            event_labels, solution.t_events, solution.y_events, strict=True
+        ):
+            for moment, state in zip(times, states, strict=True):
+                detected.append(
+                    EventHit(
+                        label=label,
+                        time=float(moment),
+                        state=tuple(float(value) for value in np.atleast_1d(state)),
+                    )
+                )
+        detected.sort(key=lambda hit: hit.time)
+
     warnings: list[str] = list(ir.warnings)
     if stiff:
         warnings.append(f"检测到刚性（刚性比约 {ratio:.1e}），已使用隐式方法 {method_used}")
@@ -244,6 +397,7 @@ def solve_ode(request: OdeRequest) -> OdeSolution:
         stiff=stiff,
         stiffness_ratio=ratio,
         order=system.order,
+        events=tuple(detected),
         warnings=tuple(warnings),
         diagnostics={
             "nfev": int(solution.nfev),

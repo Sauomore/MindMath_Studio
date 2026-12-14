@@ -441,6 +441,32 @@
         "title": "DomainPoint",
         "type": "object"
       },
+      "EventHitOut": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "state": {
+            "items": {
+              "type": "number"
+            },
+            "title": "State",
+            "type": "array"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "time",
+          "state"
+        ],
+        "title": "EventHitOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -769,6 +795,32 @@
         "title": "JobStatus",
         "type": "object"
       },
+      "OdeEvent": {
+        "description": "事件：表达式穿越零点的时刻。\n\n``direction`` 为 -1 表示只在「由正到负」时触发，1 表示「由负到正」，\n0 表示两个方向都触发。",
+        "properties": {
+          "direction": {
+            "default": 0,
+            "enum": [
+              -1,
+              0,
+              1
+            ],
+            "title": "Direction",
+            "type": "integer"
+          },
+          "expression": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "title": "OdeEvent",
+        "type": "object"
+      },
       "OdeSolveRequest": {
         "description": "一次初值问题。``params`` 的键同时也是参数声明。",
         "properties": {
@@ -785,6 +837,14 @@
               "type": "string"
             },
             "title": "Dependent",
+            "type": "array"
+          },
+          "events": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/OdeEvent"
+            },
+            "title": "Events",
             "type": "array"
           },
           "expression": {
@@ -886,6 +946,14 @@
             },
             "title": "Diagnostics",
             "type": "object"
+          },
+          "events": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EventHitOut"
+            },
+            "title": "Events",
+            "type": "array"
           },
           "independent": {
             "title": "Independent",

@@ -20,7 +20,7 @@ from mindmath.schemas.kernel import (
     InspectRequest,
     InspectResponse,
 )
-from mindmath.schemas.ode import OdeSolveRequest, OdeSolveResponse
+from mindmath.schemas.ode import EventHitOut, OdeSolveRequest, OdeSolveResponse
 from mindmath.schemas.pde import PdeSolveRequest, PdeSolveResponse
 
 router = APIRouter(tags=["kernel"])
@@ -79,6 +79,10 @@ def solve_initial_value_problem(payload: OdeSolveRequest) -> OdeSolveResponse:
             atol=payload.atol,
             dependent=payload.dependent,
             independent=payload.independent,
+            events=tuple(
+                {"expression": event.expression, "direction": event.direction}
+                for event in payload.events
+            ),
         )
     )
     return OdeSolveResponse(
@@ -90,6 +94,9 @@ def solve_initial_value_problem(payload: OdeSolveRequest) -> OdeSolveResponse:
         method=solution.method_used,
         stiff=solution.stiff,
         stiffness_ratio=solution.stiffness_ratio,
+        events=tuple(
+            EventHitOut(label=hit.label, time=hit.time, state=hit.state) for hit in solution.events
+        ),
         warnings=solution.warnings,
         diagnostics=solution.diagnostics,
     )

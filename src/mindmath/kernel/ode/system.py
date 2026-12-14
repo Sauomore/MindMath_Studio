@@ -34,6 +34,9 @@ class FirstOrderSystem:
 
     names: tuple[str, ...]
     labels: tuple[str, ...]
+    #: 与 ``labels`` 一一对应的 (因变量名, 导数阶数)，用于把事件表达式里的
+    #: ``y`` / ``dy/dt`` 映射到状态分量。
+    components: tuple[tuple[str, int], ...]
     rhs: tuple[sp.Expr, ...]
     parameters: tuple[str, ...]
     independent: str
@@ -251,6 +254,7 @@ def build_first_order_system(
     return FirstOrderSystem(
         names=tuple(str(symbol) for symbol in state_symbols),
         labels=tuple(labels),
+        components=tuple(ordered),
         rhs=tuple(rhs),
         parameters=parameter_names,
         independent=ir.independent[0],
