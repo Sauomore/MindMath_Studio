@@ -16,6 +16,7 @@ from mindmath.schemas.dataset import (
     ImportAccepted,
     RowsPage,
 )
+from mindmath.schemas.edit import ColumnVersionOut, DatasetEditRequest, DatasetEditResult
 from mindmath.services.dataset_service import DatasetService
 from mindmath.worker.pool import JobContext, JobPool
 
@@ -135,3 +136,39 @@ async def delete_dataset(
     service: Annotated[DatasetService, Depends(get_dataset_service)],
 ) -> None:
     service.delete(dataset_id)
+
+
+@router.post(
+    "/datasets/{dataset_id}/edits",
+    response_model=DatasetEditResult,
+    summary="应用清洗编辑（乐观并发）",
+)
+async def apply_edits(
+    dataset_id: str,
+    payload: DatasetEditRequest,
+    service: Annotated[DatasetService, Depends(get_dataset_service)],
+) -> DatasetEditResult:
+    """原子地应用一批清洗操作并产生新版本。
+
+    ``base_version`` 与当前版本不一致时返回 **409**——两次编辑不会被悄悄叠加。
+    """
+    operations = [operation.model_dump(mode="json") for operation in payload.operations]
+    outcome = service.apply_edits(
+        dataset_id,
+        base_version=payload.base_version,
+        operations=operations,
+        message=payload.message,
+    )
+    return DatasetEditResult(**outcome)
+
+
+@router.get(
+    "/datasets/{dataset_id}/versions",
+    response_model=list[ColumnVersionOut],
+    summary="版本链",
+)
+async def list_versions(
+    dataset_id: str,
+    service: Annotated[DatasetService, Depends(get_dataset_service)],
+) -> list[ColumnVersionOut]:
+    return [ColumnVersionOut(**item) for item in service.list_versions(dataset_id)]

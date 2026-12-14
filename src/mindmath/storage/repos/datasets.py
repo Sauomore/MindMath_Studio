@@ -83,3 +83,31 @@ class DatasetRepository:
             .order_by(DatasetVersion.version.desc())
         )
         return list(session.execute(statement).scalars().all())
+
+    @staticmethod
+    def record_version(
+        session: Session,
+        dataset: Dataset,
+        *,
+        kind: str,
+        summary: str,
+        row_count: int,
+        column_count: int,
+        operations: str = "[]",
+    ) -> DatasetVersion:
+        """把数据集版本 +1 并追加一条版本记录。"""
+        dataset.version = int(dataset.version) + 1
+        dataset.row_count = row_count
+        dataset.column_count = column_count
+        version = DatasetVersion(
+            dataset_id=str(dataset.id),
+            version=int(dataset.version),
+            kind=kind,
+            summary=summary[:512],
+            row_count=row_count,
+            column_count=column_count,
+            operations=operations,
+        )
+        session.add(version)
+        session.flush()
+        return version

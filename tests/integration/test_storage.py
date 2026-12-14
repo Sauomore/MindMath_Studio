@@ -6,7 +6,7 @@ from mindmath.storage import get_schema_revision, init_storage, session_scope
 from mindmath.storage.models import AppMeta
 
 # 迁移头版本。新增迁移时必须同步更新——这是一个有意的「变更提醒」。
-EXPECTED_SCHEMA = 2
+EXPECTED_SCHEMA = 3
 
 
 def test_migration_creates_schema(cfg) -> None:

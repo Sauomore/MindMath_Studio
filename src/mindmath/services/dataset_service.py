@@ -17,9 +17,10 @@ from typing import Any
 import duckdb
 
 from mindmath.config import AppConfig
+from mindmath.data.cleaning import ColumnMeta, build_plan
 from mindmath.data.duck import DuckDBRegistry
 from mindmath.data.importers import ImportCancelledError, plan_import, transcode_to_utf8
-from mindmath.errors import NotFoundError, ValidationFailedError
+from mindmath.errors import ConflictError, NotFoundError, ValidationFailedError
 from mindmath.schemas.dataset import (
     ColumnInfo,
     ColumnStatistics,
@@ -335,6 +336,121 @@ class DatasetService:
         for suffix in ("-wal", ".wal"):
             _unlink(db_path.with_name(db_path.name + suffix))
         logger.info("已删除数据集: %s", dataset_id)
+
+    # ── 编辑 / 清洗 ──────────────────────────────────────────────
+    def apply_edits(
+        self,
+        dataset_id: str,
+        *,
+        base_version: int,
+        operations: list[dict[str, Any]],
+        message: str = "",
+    ) -> dict[str, Any]:
+        """在 ``data`` 表上原子地应用一批清洗操作，并产生新版本。
+
+        并发控制是乐观的：``base_version`` 与当前版本不一致时返回 409，
+        而不是把两次编辑悄悄叠加——后者会让用户看到的与预期完全不同。
+        """
+        summary = self.get_dataset(dataset_id)
+        if int(summary.version) != int(base_version):
+            raise ConflictError(
+                "数据集已被修改",
+                detail={
+                    "expected_version": int(base_version),
+                    "current_version": int(summary.version),
+                    "dataset_id": dataset_id,
+                },
+                hint="请刷新后基于最新版本重新提交。",
+            )
+
+        db_path = self.dataset_path(dataset_id)
+        session = self._registry.session(db_path)
+        with session.lock:
+            described = session.connection.execute(f"DESCRIBE {TABLE}").fetchall()
+            columns = [ColumnMeta(name=str(row[0]), type=str(row[1])) for row in described]
+            result = build_plan(columns, operations)
+
+            connection = session.connection
+            connection.execute("BEGIN TRANSACTION")
+            try:
+                # 先建到临时表：任何一步失败都不会影响现有 data 表
+                connection.execute(
+                    f"CREATE OR REPLACE TABLE __edit AS {result.select_sql()}",
+                    list(result.params),
+                )
+                counted = connection.execute("SELECT count(*) FROM __edit").fetchone()
+                row_count = int(counted[0]) if counted else 0
+                edited = connection.execute("DESCRIBE __edit").fetchall()
+                # 与导入保持一致：column_count 统计的是用户列，不含内部 __rid
+                column_count = len(edited) - 1
+                connection.execute(f"DROP TABLE {TABLE}")
+                connection.execute("ALTER TABLE __edit RENAME TO data")
+                connection.execute("COMMIT")
+            except Exception:
+                connection.execute("ROLLBACK")
+                raise
+
+        try:
+            with session_scope() as db:
+                dataset = DatasetRepository.get(db, dataset_id)
+                if dataset is None:
+                    raise NotFoundError("数据集不存在", detail={"dataset_id": dataset_id})
+                if int(dataset.version) != int(base_version):
+                    # 元数据在写入窗口内被改动：回滚语义无法覆盖已写入的 DuckDB 文件，
+                    # 因此这里明确报冲突，让用户刷新后重新提交
+                    raise ConflictError(
+                        "数据集在编辑过程中被修改",
+                        detail={"expected_version": int(base_version)},
+                        hint="请刷新后重新提交。",
+                    )
+                DatasetRepository.record_version(
+                    db,
+                    dataset,
+                    kind="edit",
+                    summary=message or "；".join(result.summaries),
+                    row_count=row_count,
+                    column_count=column_count,
+                    operations=json.dumps(operations, ensure_ascii=False),
+                )
+                new_version = int(dataset.version)
+        except Exception:
+            logger.exception("编辑后写入版本记录失败，数据已变更: %s", dataset_id)
+            raise
+
+        logger.info(
+            "数据集编辑完成: %s v%d -> v%d (%d 行)",
+            dataset_id,
+            base_version,
+            new_version,
+            row_count,
+        )
+        return {
+            "dataset_id": dataset_id,
+            "version": new_version,
+            "row_count": row_count,
+            "column_count": column_count,
+            "rows_before": int(summary.row_count),
+            "columns_before": int(summary.column_count),
+            "summaries": list(result.summaries),
+            "warnings": list(result.warnings),
+        }
+
+    def list_versions(self, dataset_id: str) -> list[dict[str, Any]]:
+        """版本链（最新在前）。"""
+        self.get_dataset(dataset_id)
+        with session_scope() as session:
+            versions = DatasetRepository.list_versions(session, dataset_id)
+            return [
+                {
+                    "version": int(item.version),
+                    "kind": str(item.kind),
+                    "summary": str(item.summary),
+                    "row_count": int(item.row_count),
+                    "column_count": int(item.column_count),
+                    "created_at": item.created_at.isoformat() if item.created_at else None,
+                }
+                for item in versions
+            ]
 
     # ── 内部 ────────────────────────────────────────────────────
     @staticmethod

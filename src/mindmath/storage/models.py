@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     func,
 )
@@ -74,8 +75,9 @@ class Dataset(Base):
 class DatasetVersion(Base):
     """数据集版本链中的一环。
 
-    P1 目前只写入「import」版本；清洗与编辑在 P1 后续切片中追加。
-    保留此表是为了让「回退到某版本」与「可重现」从一开始就有位置。
+    每个版本记录「做了什么」与「结果多大」。``operations`` 保存该版本施加的
+    清洗操作（JSON），因此任何一步都能被**重放**——这是「可重现」的最低要求，
+    也比重存一份快照省空间。
     """
 
     __tablename__ = "dataset_version"
@@ -89,6 +91,8 @@ class DatasetVersion(Base):
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
     summary: Mapped[str] = mapped_column(String(512), nullable=False, default="")
     row_count: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
+    column_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    operations: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

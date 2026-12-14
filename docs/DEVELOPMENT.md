@@ -148,7 +148,17 @@ PyInstaller 与 NSIS 配置。
   完美拟合用相对阈值判定：数据经过一次 JSON 往返就会产生 1e-30 的残差，
   只判断 `SSE == 0` 会漏掉这种情况，给出一个「有限但毫无意义」的巨大负数。
 
-P1 剩余：窗口化编辑（变更集 + 乐观并发）、8 种清洗操作、虚拟化滚动表格。
+**P1 编辑与清洗已完成**：
+
+- 8 种操作：缺失填充（mean/median/zero/ffill/value）、删除缺失行、
+  去重、结构化筛选、重命名列、类型转换、异常值（IQR/Z/MAD ×
+  flag/drop/clip）、min-max/z-score 归一化。
+- 操作串成 CTE 链，**整批要么全生效要么全不生效**；结果先建到临时表，
+  失败时现有数据完全不受影响。
+- **乐观并发**：ase_version 与当前版本不符时返回 409，两次编辑不会被悄悄叠加。
+- 版本链记录每一步的操作 JSON，任何版本都可重放——比重存快照省空间。
+
+P1 剩余：虚拟化滚动表格、清洗操作的前端面板。
 P5/P6：分发与前端补全。
 
 ### 数据层 API 速查
@@ -171,4 +181,8 @@ POST   /api/v2/kernel/curve             y = f(x) 区间求值 + 定义域诊断�
 POST   /api/v2/kernel/ode               ODE 初值问题求解 + 事件检测（P3）
 POST   /api/v2/kernel/pde               一维抛物型 PDE + CFL 校验（P3）
 POST   /api/v2/kernel/fit               最小二乘拟合与统计量（P4）
+GET    /api/v2/presets                  预设方程目录（含服务端算好的 LaTeX）
+
+POST   /api/v2/datasets/{id}/edits      应用清洗编辑（乐观并发，409 冲突）
+GET    /api/v2/datasets/{id}/versions   版本链
 ```

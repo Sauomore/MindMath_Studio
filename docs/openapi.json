@@ -17,6 +17,43 @@
         "title": "Body_import_dataset_api_v2_datasets_import_post",
         "type": "object"
       },
+      "CastColumn": {
+        "properties": {
+          "column": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "cast_column",
+            "title": "Op",
+            "type": "string"
+          },
+          "target": {
+            "enum": [
+              "double",
+              "float",
+              "bigint",
+              "integer",
+              "varchar",
+              "text",
+              "boolean",
+              "date",
+              "timestamp"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "target"
+        ],
+        "title": "CastColumn",
+        "type": "object"
+      },
       "ColumnInfo": {
         "additionalProperties": false,
         "properties": {
@@ -179,6 +216,50 @@
         "title": "ColumnStatistics",
         "type": "object"
       },
+      "ColumnVersionOut": {
+        "properties": {
+          "column_count": {
+            "title": "Column Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "kind",
+          "summary",
+          "row_count",
+          "column_count"
+        ],
+        "title": "ColumnVersionOut",
+        "type": "object"
+      },
       "CurveRequest": {
         "description": "把 ``y = f(x)`` 在区间上算成数据点。",
         "properties": {
@@ -301,6 +382,129 @@
           "kind"
         ],
         "title": "CurveResponse",
+        "type": "object"
+      },
+      "DatasetEditRequest": {
+        "description": "一次编辑提交。\n\n``base_version`` 是乐观并发控制：提交时若数据集已被别人改过，\n服务端返回 409，而不是把两次编辑悄悄叠加。",
+        "properties": {
+          "base_version": {
+            "minimum": 1.0,
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "message": {
+            "default": "",
+            "maxLength": 512,
+            "title": "Message",
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "cast_column": "#/components/schemas/CastColumn",
+                  "drop_duplicates": "#/components/schemas/DropDuplicates",
+                  "drop_missing": "#/components/schemas/DropMissing",
+                  "fill_missing": "#/components/schemas/FillMissing",
+                  "filter": "#/components/schemas/FilterRows",
+                  "normalize": "#/components/schemas/NormalizeColumn",
+                  "outliers": "#/components/schemas/Outliers",
+                  "rename_column": "#/components/schemas/RenameColumn"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FillMissing"
+                },
+                {
+                  "$ref": "#/components/schemas/DropMissing"
+                },
+                {
+                  "$ref": "#/components/schemas/DropDuplicates"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterRows"
+                },
+                {
+                  "$ref": "#/components/schemas/RenameColumn"
+                },
+                {
+                  "$ref": "#/components/schemas/CastColumn"
+                },
+                {
+                  "$ref": "#/components/schemas/Outliers"
+                },
+                {
+                  "$ref": "#/components/schemas/NormalizeColumn"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "title": "Operations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "base_version",
+          "operations"
+        ],
+        "title": "DatasetEditRequest",
+        "type": "object"
+      },
+      "DatasetEditResult": {
+        "properties": {
+          "column_count": {
+            "title": "Column Count",
+            "type": "integer"
+          },
+          "columns_before": {
+            "title": "Columns Before",
+            "type": "integer"
+          },
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "row_count": {
+            "title": "Row Count",
+            "type": "integer"
+          },
+          "rows_before": {
+            "title": "Rows Before",
+            "type": "integer"
+          },
+          "summaries": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Summaries",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "version",
+          "row_count",
+          "column_count",
+          "rows_before",
+          "columns_before",
+          "summaries"
+        ],
+        "title": "DatasetEditResult",
         "type": "object"
       },
       "DatasetStats": {
@@ -441,6 +645,63 @@
         "title": "DomainPoint",
         "type": "object"
       },
+      "DropDuplicates": {
+        "properties": {
+          "columns": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "op": {
+            "const": "drop_duplicates",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "title": "DropDuplicates",
+        "type": "object"
+      },
+      "DropMissing": {
+        "properties": {
+          "columns": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "how": {
+            "default": "any",
+            "enum": [
+              "any",
+              "all"
+            ],
+            "title": "How",
+            "type": "string"
+          },
+          "op": {
+            "const": "drop_missing",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "title": "DropMissing",
+        "type": "object"
+      },
       "EventHitOut": {
         "properties": {
           "label": {
@@ -465,6 +726,113 @@
           "state"
         ],
         "title": "EventHitOut",
+        "type": "object"
+      },
+      "FillMissing": {
+        "properties": {
+          "column": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "op": {
+            "const": "fill_missing",
+            "title": "Op",
+            "type": "string"
+          },
+          "strategy": {
+            "default": "mean",
+            "enum": [
+              "mean",
+              "median",
+              "zero",
+              "ffill",
+              "value"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "FillMissing",
+        "type": "object"
+      },
+      "FilterRows": {
+        "description": "结构化筛选：只支持「列 运算符 值」，不支持任意表达式。\n\n这是刻意的取舍：自由表达式要翻译成 SQL 才能下推，而把用户文本拼进 SQL\n是注入面的正门。结构化表单覆盖了绝大多数清洗场景，且完全可校验。",
+        "properties": {
+          "column": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "mode": {
+            "default": "keep",
+            "enum": [
+              "keep",
+              "drop"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "op": {
+            "const": "filter",
+            "title": "Op",
+            "type": "string"
+          },
+          "operator": {
+            "default": ">",
+            "enum": [
+              ">",
+              ">=",
+              "<",
+              "<=",
+              "==",
+              "!=",
+              "is_null",
+              "not_null"
+            ],
+            "title": "Operator",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "FilterRows",
         "type": "object"
       },
       "FitRequestModel": {
@@ -1022,6 +1390,36 @@
         "title": "JobStatus",
         "type": "object"
       },
+      "NormalizeColumn": {
+        "properties": {
+          "column": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "method": {
+            "default": "minmax",
+            "enum": [
+              "minmax",
+              "zscore"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "op": {
+            "const": "normalize",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column"
+        ],
+        "title": "NormalizeColumn",
+        "type": "object"
+      },
       "OdeEvent": {
         "description": "事件：表达式穿越零点的时刻。\n\n``direction`` 为 -1 表示只在「由正到负」时触发，1 表示「由负到正」，\n0 表示两个方向都触发。",
         "properties": {
@@ -1246,6 +1644,58 @@
           "stiffness_ratio"
         ],
         "title": "OdeSolveResponse",
+        "type": "object"
+      },
+      "Outliers": {
+        "description": "异常值：``flag`` 只加标记列，``drop`` / ``clip`` 才动数据。",
+        "properties": {
+          "action": {
+            "default": "flag",
+            "enum": [
+              "flag",
+              "drop",
+              "clip"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "columns": {
+            "default": [],
+            "items": {
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "factor": {
+            "default": 1.5,
+            "exclusiveMaximum": 100.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Factor",
+            "type": "number"
+          },
+          "method": {
+            "default": "iqr",
+            "enum": [
+              "iqr",
+              "zscore",
+              "mad"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "op": {
+            "const": "outliers",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op"
+        ],
+        "title": "Outliers",
         "type": "object"
       },
       "ParameterOut": {
@@ -1567,6 +2017,34 @@
         "title": "PresetOut",
         "type": "object"
       },
+      "RenameColumn": {
+        "properties": {
+          "column": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Column",
+            "type": "string"
+          },
+          "new_name": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "New Name",
+            "type": "string"
+          },
+          "op": {
+            "const": "rename_column",
+            "title": "Op",
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "column",
+          "new_name"
+        ],
+        "title": "RenameColumn",
+        "type": "object"
+      },
       "RowsPage": {
         "additionalProperties": false,
         "description": "行分页响应。使用键集翻页（``after_rid``）而非 OFFSET（§7.2）。",
@@ -1877,6 +2355,59 @@
         ]
       }
     },
+    "/api/v2/datasets/{dataset_id}/edits": {
+      "post": {
+        "description": "原子地应用一批清洗操作并产生新版本。\n\n``base_version`` 与当前版本不一致时返回 **409**——两次编辑不会被悄悄叠加。",
+        "operationId": "apply_edits_api_v2_datasets__dataset_id__edits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetEditRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetEditResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "应用清洗编辑（乐观并发）",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
     "/api/v2/datasets/{dataset_id}/rows": {
       "get": {
         "operationId": "get_rows_api_v2_datasets__dataset_id__rows_get",
@@ -1987,6 +2518,52 @@
           }
         },
         "summary": "描述性统计",
+        "tags": [
+          "datasets"
+        ]
+      }
+    },
+    "/api/v2/datasets/{dataset_id}/versions": {
+      "get": {
+        "operationId": "list_versions_api_v2_datasets__dataset_id__versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dataset_id",
+            "required": true,
+            "schema": {
+              "title": "Dataset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ColumnVersionOut"
+                  },
+                  "title": "Response List Versions Api V2 Datasets  Dataset Id  Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "版本链",
         "tags": [
           "datasets"
         ]
